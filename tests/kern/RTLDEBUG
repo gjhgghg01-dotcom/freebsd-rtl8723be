@@ -1,0 +1,39 @@
+# RTLDEBUG -- GENERIC + lock/memory debugging for the Phase-5 T4 stress gate.
+#
+# Built with NO_MODULES (or a minimal MODULES_OVERRIDE) and MK_DEBUG_FILES=no
+# because the guest root filesystem only has ~4 GB free; a full modules build
+# does not fit and is not needed: linuxkpi/linuxkpi_wlan are part of GENERIC
+# (options COMPAT_LINUXKPI) and if_rtlwifi.ko is out-of-tree.
+#
+#   cd /usr/src
+#   make buildkernel KERNCONF=RTLDEBUG INSTKERNNAME=kernel.debug \
+#        MODULES_OVERRIDE= MK_DEBUG_FILES=no -j2
+#   make installkernel KERNCONF=RTLDEBUG INSTKERNNAME=kernel.debug \
+#        MODULES_OVERRIDE= MK_DEBUG_FILES=no
+#
+# The debug kernel appears as /boot/kernel.debug and is selected from the
+# loader prompt (or loader.conf kern.bootfile), so the stock GENERIC kernel
+# stays available for A/B comparison.
+
+include GENERIC
+
+ident		RTLDEBUG
+
+# Memory corruption / use-after-free detection.
+options		INVARIANTS
+# __mtx_assert()/__sx_assert()/... live behind INVARIANT_SUPPORT (kern_mutex.c:
+# `#ifdef INVARIANT_SUPPORT`), while sys/mutex.h maps mtx_assert() to them under
+# INVARIANTS.  Without it the kernel links with undefined __mtx_assert.
+# NOTE: the option name is INVARIANT_SUPPORT, not "INVARIANTS_SUPPORT";
+# `config` rejects the latter and the link fails on the former.
+options		INVARIANT_SUPPORT
+
+# Lock-order and sleep-with-lock detection (the whole point of this kernel:
+# rtlwifi has 61 spin_lock_irqsave sites and 20 mutex_lock sites that become
+# sx locks under linuxkpi).
+options		WITNESS
+options		WITNESS_SKIPSPIN
+
+# Turn lock violations into visible reports instead of silent corruption.
+options		DEBUG_VFS_LOCKS
+options		DIAGNOSTIC

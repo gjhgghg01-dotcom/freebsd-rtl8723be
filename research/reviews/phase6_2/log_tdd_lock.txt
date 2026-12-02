@@ -1,0 +1,10 @@
+[21:58:50] REQUEST_START  sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus model=codex/gpt-5:free key_idx=1 attempt=1 max_attempts=8 effort=high
+[21:58:52] BENCH          sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus key_idx=1 attempt=1 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_e3ddece3-d6af-43ac-8283-91c627e8af61)","type":"insufficient_quota"
+[21:58:52] REQUEST_START  sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus model=codex/gpt-5:free key_idx=3 attempt=2 max_attempts=8 effort=high
+[21:58:54] BENCH          sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus key_idx=3 attempt=2 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_6b03ba75-ef98-424c-a17e-72baf99630ce)","type":"insufficient_quota"
+[21:58:54] REQUEST_START  sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus model=codex/gpt-5:free key_idx=2 attempt=3 max_attempts=8 effort=high
+[21:58:56] BENCH          sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus key_idx=2 attempt=3 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_ef4c13ac-4b07-4d94-9539-89ba62df4caf)","type":"insufficient_quota"
+[21:58:56] REQUEST_START  sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus model=codex/gpt-5:free key_idx=4 attempt=4 max_attempts=8 effort=high
+[21:58:58] BENCH          sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus key_idx=4 attempt=4 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_fd1e227c-9580-4735-8c9a-de46da7c2843)","type":"insufficient_quota"
+[21:58:58] ALL_BENCHED    sess=d5c86863475b slot=wus_tdd_glm role=wus_tdd_glm pool=wus wait_s=3594.0
+tdd_glm EXIT=75

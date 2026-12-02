@@ -1,0 +1,19 @@
+# PS-path taskqueue guard: RED vs GREEN (2026-11-26)
+
+## RED (make RTL_NO_PS_GUARD=1)
+stack (ifconfig wlan0 down during iffree):
+KDB: stack backtrace:
+#0 0xffffffff80bd609d at kdb_backtrace+0x5d
+#1 0xffffffff80b86c06 at vpanic+0x136
+#2 0xffffffff80b86ac3 at panic+0x43
+#3 0xffffffff81097fcd at trap_pfault+0x37d
+#4 0xffffffff8106e568 at calltrap+0x8
+#5 0xffffffff80becf24 at taskqueue_cancel+0x184
+#6 0xffffffff80e259de at linux_cancel_delayed_work_sync+0xce
+#7 0xffffffff82c2e79d at rtl_ips_nic_on+0x1d
+#8 0xffffffff82c24294 at rtl_op_config+0xa4
+#9 0xffffffff80e08c1f at lkpi_80211_mo_remove_chanctx+0x7f
+#10 0xffffffff80df8870 at linuxkpi_ieee80211_iffree+0x1e0
+
+## GREEN (guard in rtl_ips_nic_on)
+scan -> wlan0 down -> kldunload x3: cycles=3 panics=0

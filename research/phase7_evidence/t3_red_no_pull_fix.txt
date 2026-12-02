@@ -1,0 +1,27 @@
+ok   driver loaded
+ok   wlan0 created
+ok   station MAC is the EFUSE address (02:11:22:33:44:66), distinct from the BSSID
+ok   wlan0 up
+FAIL scan does not list the AP
+FAIL channel is '' (want 6)
+FAIL not associated after 20 s
+wlan0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> metric 0 mtu 1500
+	options=0
+	ether 02:11:22:33:44:66
+	groups: wlan
+	ssid SIM_RTL8723BE channel 10 (2457 MHz 11g)
+	regdomain FCC country US authmode OPEN privacy OFF txpower 30 bmiss 7
+	scanvalid 60 protmode CTS wme bintval 0
+	parent interface: rtlwifi0
+	media: IEEE 802.11 Wireless Ethernet autoselect (autoselect)
+	status: no carrier
+	nd6 options=29<PERFORMNUD,IFDISABLED,AUTO_LINKLOCAL>
+FAIL bssid mismatch
+FAIL ping 56 bytes
+FAIL ping 512 bytes
+FAIL ping 1400 bytes
+ok   negative control: no traffic once wlan0 is down
+ok   no panic
+--- failures=7 ---
+T3 RED
+0

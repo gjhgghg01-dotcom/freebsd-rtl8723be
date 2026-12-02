@@ -1,0 +1,4 @@
+Verify C1-C2 from your own knowledge; then answer Q2. Max 120 words total. Lines: "C1: PLAUSIBLE" or "C1: SUSPECT: <why>"; same for C2; then "Q2: <answer>". End "OVERALL: APPROVE" or "OVERALL: REVISE".
+C1: FreeBSD 15.1 linuxkpi_wlan: ieee80211_ops struct has 116 op fields; 34 lkpi_80211_mo_* dispatchers in linux_80211.c; sta_add/sta_remove work as legacy fallback; hw crypto behind tunable compat.linuxkpi.80211.hw_crypto.
+C2: Linux rtlwifi rtl_ops (core.c) assigns 30 ieee80211_ops fields; ONLY reset_tsf is missing from FreeBSD's struct; other 29 all exist there.
+Q2: top technical risks for an OUT-OF-TREE rtlwifi port that in-tree rtw88 did not face?

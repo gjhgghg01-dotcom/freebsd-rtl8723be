@@ -1,0 +1,10 @@
+[21:58:50] REQUEST_START  sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus model=mimo-v2.5:free key_idx=2 attempt=1 max_attempts=8 effort=high
+[21:58:52] BENCH          sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus key_idx=2 attempt=1 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_5ec1f761-f850-45cd-8493-3950003b4797)","type":"insufficient_quota"
+[21:58:52] REQUEST_START  sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus model=mimo-v2.5:free key_idx=4 attempt=2 max_attempts=8 effort=high
+[21:58:53] BENCH          sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus key_idx=4 attempt=2 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_b7948d3d-c52d-48e4-8a26-006e1cb61979)","type":"insufficient_quota"
+[21:58:53] REQUEST_START  sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus model=mimo-v2.5:free key_idx=3 attempt=3 max_attempts=8 effort=high
+[21:58:55] BENCH          sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus key_idx=3 attempt=3 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_06ccbd7d-1568-44ef-a2c9-e97983222371)","type":"insufficient_quota"
+[21:58:55] REQUEST_START  sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus model=mimo-v2.5:free key_idx=1 attempt=4 max_attempts=8 effort=high
+[21:58:57] BENCH          sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus key_idx=1 attempt=4 http=402 bench_s=3600.0 {"error":{"message":"The provider is currently busy, please try again later! (request id: req_3245130c-c73a-4777-b387-4fb530ed570e)","type":"insufficient_quota"
+[21:58:57] ALL_BENCHED    sess=d5c86863475b slot=wus_ui_qwen role=wus_ui_qwen pool=wus wait_s=3594.9
+ui_qwen EXIT=75

@@ -1,0 +1,7 @@
+# hermes-fleet --check-models, 2026-11-27T09:03:57Z -- the only permitted pool (wus) is entirely MISSING; dahl is banned by user order
+linux_scholar          | dahl      | zai-org/GLM-5.3-Flash                    | OK
+code_architect         | dahl      | deepseek-ai/DeepSeek-V4-Flash-0731       | OK
+wus_lowlevel           | wus       | zai-org/glm-5.3-flash:free               | MISSING
+wus_ui_qwen            | wus       | zai-org/glm-5.3-flash:free               | MISSING
+wus_tdd_glm            | wus       | zai-org/glm-5.3-flash:free               | MISSING
+wus_fast_mimo          | wus       | zai-org/glm-5.3-flash:free               | MISSING

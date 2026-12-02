@@ -1,0 +1,8 @@
+C1: SUPPORT - module_init becomes SYSINIT per function, MODULE_* no-ops avoid collisions.
+C2: SUPPORT - module_param_named sysctl writes live struct, loader tunable proves binding.
+C3: SUSPECT - Claim of only reset_tsf missing unverified; other fields may differ.
+C4: SUPPORT - net80211/minstrel owns rate control, linuxkpi_wlan lacks API.
+C5: SUPPORT - No debugfs symbols, no-op stubs preserve call sites.
+C6: SUSPECT - Overlaying addba_req for SMPS/DELBA may misalign fields beyond action code.
+C7: SUPPORT - SIMPLE_DEV_PM_OPS empty without CONFIG_PM_SLEEP, matches rtw88.
+C8: SUPPORT - Acceptable for bring-up gate with warnings triaged.

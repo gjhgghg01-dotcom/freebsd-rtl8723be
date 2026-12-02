@@ -1,0 +1,3 @@
+(a) SUSPECT: rtl_ops sets ~21 ops, not 30; linuxkpi also lacks set_bitrate_mask/rfkill_poll, so reset_tsf isn't the sole gap.
+
+(b) PLAUSIBLE: standard staged bring-up; needs PCI passthrough (real HW+FW), not emulation.

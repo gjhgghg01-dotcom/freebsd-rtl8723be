@@ -1,0 +1,20 @@
+# T5 ordered-stream probe -- measured divergence (2026-11-27T09:09:19Z)
+# command: sh tests/vm/t5_golden.sh capture-order ; sh tests/vm/t5_golden.sh verify-order
+# golden:  research/phase5_evidence/t5_golden_regs_ordered.txt
+total_ordered_lines=33302
+differing_lines=25206
+# top registers in the differing lines (address count):
+   6920 0x00b8
+   6918 0x00b0
+   3500 0x00b4
+   3464 0x0058
+   3460 0x00bc
+     56 0x0e00
+     50 0x086c
+     48 0x0e14
+     48 0x0e10
+     48 0x0e04
+     30 0x0840
+     24 0x0e08
+# first hunk:
+@@ -1109,31 +1109,31 @@

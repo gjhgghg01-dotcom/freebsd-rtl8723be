@@ -1,0 +1,7 @@
+C5: SUSPECT: Mixed. Verified: REG_MCUFWDL=0x0080, fw filenames, ant_sel/ips/swlps/fwlps/swenc/msi/aspm params, int_clear/disable_watchdog (newer kernels). Unverified/suspect: dma64 param (not a known rtlwifi option), exact "12 params" and "61 spin_lock_irqsave" counts, and "4" coherent ring allocations — rtlwifi allocates per-queue TX rings plus RX, typically more than 4.
+
+C6: PLAUSIBLE: All listed QEMU/e1000e idioms are standard and correct (TypeInfo/TYPE_PCI_DEVICE, class_init IDs, memory_region_init_io+pci_register_bar, msi_notify/msix_notify/pci_set_irq, pci_dma_read/write).
+
+Q4: Stage it. Full register-level model is multi-month for one developer. Phase 1 (attach + FW download handshake) validates the riskiest, best-documented path; then scan/assoc; then traffic. Start with a minimal BAR0 + MCUFWDL state machine.
+
+OVERALL: REVISE

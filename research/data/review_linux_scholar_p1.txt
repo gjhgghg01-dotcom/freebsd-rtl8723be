@@ -1,0 +1,4 @@
+C1: SUSPECT: exact counts (116 fields, 34 dispatchers) unverifiable from memory; hw_crypto tunable and sta_add/sta_remove fallback are real, but numbers may be off.
+C2: SUSPECT: field-by-field diff between Linux rtl_ops and FreeBSD's struct cannot be confirmed; "only reset_tsf missing" is a precise claim needing source check.
+Q2: Key risks: (1) linuxkpi is not a stable ABI — out-of-tree builds break across FreeBSD releases, unlike in-tree rtw88 which tracks API changes; (2) rtlwifi's legacy mac80211 usage (old callbacks, timers, workqueues) may lack linuxkpi shims; (3) USB variants (rtl8192cu/8188eu) hit limited linuxkpi USB support; (4) firmware loading and RTL-specific register/PS quirks need hand-translation; (5) no upstream review means locking/sleepable-context bugs persist.
+OVERALL: REVISE

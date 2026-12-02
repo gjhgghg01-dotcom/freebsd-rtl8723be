@@ -1,0 +1,3 @@
+# RTLDEBUG data-path reload cycles (assoc + ping each cycle)
+# 2026-11-27T02:55:16Z
+mode=data cycles=20 failures=0 panics=0 pings=20 hung=0

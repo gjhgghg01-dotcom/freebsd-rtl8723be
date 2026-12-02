@@ -1,0 +1,89 @@
+# RED capture: scan-end panic on a 1-vCPU guest, root-caused to the
+# module/kernel MAXCPU mismatch (Phase 6.2, 2026-11-28)
+#
+# This is the FIFTH live capture of the stack, and the one taken on the
+# unmodified tree at commit 4b94a00 with default module parameters
+# (no ips=0/fwlps=0/aspm=0 needed -- the crash is in the IDLE path, which is
+# unconditional).  Guest: FreeBSD 15.1-RELEASE GENERIC, QEMU rtl8723be-sim,
+# -smp 1.  Trigger: kldload if_rtlwifi; ifconfig wlan0 create; ifconfig up
+# (the initial station scan ends -> lkpi_ic_scan_end() -> lkpi_hw_conf_idle()
+#  -> driver ->config(IEEE80211_CONF_CHANGE_IDLE) -> rtl_ips_nic_off()).
+#
+# Serial console, vm/run/console.log (boot 16:23:48Z, panic 16:56:36Z):
+#
+kernel trap 12 with interrupts disabled
+Fatal trap 12: page fault while in kernel mode
+cpuid = 0; apic id = 00
+fault virtual address   = 0x1e228
+fault code              = supervisor read data, page not present
+instruction pointer     = 0x20:0xffffffff80ba469b
+current process         = 0 (rtlwifi0 net80211 t)
+rdi: fffffe00494eaa90 rsi: ffffffff819775c0 rdx: 0000000000003c45
+rcx: 0000000000000000  r8: ffffffff80e25460  r9: 0000000000000004
+rax: 0000000000003c45  rbx: ffffffff819775c0  rbp: fffffe004847bca0
+r13: fffffe00494eaa90  r15: 0000000000000100
+panic: page fault
+KDB: stack backtrace:
+#5 0xffffffff80ba43a1 at callout_reset_sbt_on+0x1a1
+#6 0xffffffff80e253e2 at linux_queue_delayed_work_on+0x2a2
+#7 0xffffffff82c292f3 at rtl_op_config+0x103
+#8 0xffffffff80dfacb7 at lkpi_ic_scan_end+0x117
+#9 0xffffffff80d37c87 at scan_curchan_task+0x3c7
+Uptime: 33m0s
+#
+# ---------------------------------------------------------------------------
+# MECHANICAL PROOF (all commands run inside the guest on this build):
+#
+# 1) The faulting instruction is in callout_cc_add() (inlined call target of
+#    callout_reset_sbt_on), not in callout_reset_sbt_on itself:
+#      ffffffff80ba4694: movq 0xc8(%rsi),%rcx   ; rcx = cc->cc_callwheel
+#      ffffffff80ba469b: movq (%rcx,%rax,8),%rcx ; <- FAULT
+#    rsi = cc = 0xffffffff819775c0, rax = bucket = 0x3c45,
+#    0x3c45 * 8 = 0x1e228 = fault address.  NULL base == cc_callwheel.
+#
+# 2) 0xffffffff819775c0 is exactly `pcpu_entry_cc_cpu` (nm):
+#      ffffffff819775c0 d pcpu_entry_cc_cpu
+#    DPCPU_ID_PTR(cpu, cc_cpu) = dpcpu_off[cpu] + &pcpu_entry_cc_cpu, so
+#    cc == &pcpu_entry_cc_cpu proves dpcpu_off[cpu] == 0, i.e. the callout was
+#    migrated to a CPU that does not exist (mp_ncpus == 1).
+#
+# 3) callout_cpu_switch() (kern_timeout.c) does `new_cc = CC_CPU(new_cpu);
+#    CC_LOCK(new_cc); c->c_cpu = new_cpu;` -- it does not validate new_cpu.
+#    It is only reached when callout_reset_sbt_on() is given cpu != c->c_cpu.
+#
+# 4) The driver passed a bogus explicit CPU.  rtl_ips_nic_off() (ps.c) is a
+#    tail call, so the driver frame is rtl_op_config+0x103 (the IDLE branch):
+#      f9fb: movq 0x370(%r8),%rsi  ; wq
+#      fa02: addq $0x418,%r8       ; dwork = &works.ips_nic_off_wq
+#      fa5b: movl $0x1,%edi        ; cpu = WORK_CPU_UNBOUND == 1  (!!)
+#      fa64: jmpq linux_queue_delayed_work_on
+#
+# 5) The kernel's linux_queue_delayed_work_on compares with its own constant:
+#      ffffffff80e253b9: cmpl $0x400,%edi     ; WORK_CPU_UNBOUND == 1024
+#      ffffffff80e253bf: jne  ...25438        ; 1 != 1024 -> callout_reset_on(cpu=1)
+#    and 0x25438 does `movl %edi,%r9d` before the shared call to
+#    callout_reset_sbt_on(), i.e. cpu=1 reaches the callout layer.
+#
+# 6) Why the module has 1 and the kernel 1024:
+#      /usr/src/sys/amd64/include/param.h:
+#          #ifdef SMP
+#          #define MAXCPU 1024
+#          #else
+#          #define MAXCPU 1
+#          #endif
+#    kmod.mk appends `-include ${.OBJDIR}/opt_global.h` LAST, while our
+#    CFLAGS put linuxkpi's `-include kconfig.h` and the compat glue before it.
+#    Those headers pull in <sys/param.h> while SMP is still undefined, so
+#    MAXCPU is frozen at 1.  Measured with the exact build flags:
+#      current order : #define MAXCPU 1     #define SMP 1
+#      opt_global first: #define MAXCPU 1024 #define SMP 1
+#    and the kernel: kern.smp.maxcpus = 1024, cmpl $0x400 above.
+#
+# 7) Why only SMP=1: on 2+ vCPUs CPU 1 exists, dpcpu_off[1] is valid and the
+#    migrated callout lands in a real callout_cpu.  On 1 vCPU it lands in the
+#    zeroed linker-set entry.  Five captures, three different buckets
+#    (0x952, 0x4633, 0x3c45), all fault at bucket*8 with cc_callwheel == NULL.
+#
+# FIX (Phase 6.2): force opt_global.h in before any header that includes
+# <sys/param.h>, so MAXCPU matches the kernel and WORK_CPU_UNBOUND == 1024.
+# Regression knob RTL_NO_OPT_FIRST restores the broken order for RED runs.

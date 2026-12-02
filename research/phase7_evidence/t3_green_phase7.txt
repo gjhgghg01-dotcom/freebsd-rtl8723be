@@ -1,0 +1,15 @@
+ok   driver loaded
+ok   wlan0 created
+ok   station MAC is the EFUSE address (02:11:22:33:44:66), distinct from the BSSID
+ok   wlan0 up
+ok   scan lists SIM_RTL8723BE (02:11:22:33:44:55)
+ok   BSS is reported on channel 6
+ok   associated (auth + assoc completed)
+ok   associated to 02:11:22:33:44:55
+ok   ping 56 bytes via wlan0: 0.0% loss
+ok   ping 512 bytes via wlan0: 0.0% loss
+ok   ping 1400 bytes via wlan0: 0.0% loss
+ok   negative control: no traffic once wlan0 is down
+ok   no panic
+--- failures=0 ---
+T3 GREEN

@@ -1,0 +1,4 @@
+C3: PLAUSIBLE  
+C4: SUSPECT: The comment about PCI needing to be compiled into the kernel is not a general restriction; PCI drivers are typically loadable modules on 15.1.  
+Q3: Yes, realistic. Mandatory: kernel must have LinuxKPI support (default in 13+), and the driver must use LinuxKPI APIs with FreeBSD glue for bus attachment and locking. No kernel rebuild needed if LinuxKPI is present.  
+OVERALL: APPROVE

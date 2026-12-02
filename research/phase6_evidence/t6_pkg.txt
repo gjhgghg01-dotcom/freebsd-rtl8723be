@@ -1,0 +1,34 @@
+# Phase 6 packaging (2026-11-27T09:43:32Z)
+# guest: FreeBSD 15.1-RELEASE releng/15.1-n283562-96841ea08dcf GENERIC
+
+=== build_pkg.sh ===
+-rw-r--r--  1 root wheel 149849 Nov 27 09:43 /root/pkgout/rtl8723be-kmod-0.2.0.pkg
+built: /root/pkgout/rtl8723be-kmod-0.2.0.pkg
+
+=== pkg add ===
+Installing rtl8723be-kmod-0.2.0...
+Extracting rtl8723be-kmod-0.2.0: ... done
+RC=0
+
+=== load from /boot/modules ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+LD=0
+CREATE=0
+UP=0
+SSID/MESH ID                      BSSID              CHAN RATE    S:N     INT CAPS
+SIM_RTL8723BE                     02:11:22:33:44:55    6   18M  -83:-96   100 ES  
+
+=== pkg delete ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Updating database digests format: . done
+Checking integrity... done (0 conflicting)
+Deinstallation has been requested for the following 1 packages (of 0 packages in the universe):
+
+Installed packages to be REMOVED:
+	rtl8723be-kmod: 0.2.0
+
+Number of packages to be removed: 1
+[1/1] Deinstalling rtl8723be-kmod-0.2.0...
+[1/1] Deleting files for rtl8723be-kmod-0.2.0: ... done
+RC=0
+

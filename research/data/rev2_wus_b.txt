@@ -1,0 +1,6 @@
+B1: PLAUSIBLE — those fields exist in ieee80211_ops; several (change_interface, switch_vif_chanctx, set_tim, rfkill_poll, suspend/resume) are indeed not wired in linux_80211.c, though I can't verify the exact list exhaustively.
+B2: PLAUSIBLE — FreeBSD linuxkpi struct mutex wraps struct sx; lock/unlock map to sx ops, visible to WITNESS.
+B3: SUSPECT: overly specific unverifiable claims (exact offsets 0x0080, 40B/32B descriptors, "staged QEMU sim") — I cannot confirm this artifact exists or its details.
+B4: PLAUSIBLE — module_param no-op macro + hw.rtlwifi.* tunables is a standard OOT approach.
+
+RISK: B3's fabricated-seeming QEMU simulation specifics may not match any real artifact.

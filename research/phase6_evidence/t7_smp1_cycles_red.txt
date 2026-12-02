@@ -1,0 +1,16 @@
+# T7 one-vCPU scan-end gate (red run), 2026-11-28T17:39:22Z
+# command: RTL_NO_OPT_FIRST=1 sh tests/vm/t7_smp1_cycles.sh 5
+# build: BUILD=0 ARTIFACT=1 FWBUILD=0 FWARTIFACT=1 
+# kernel MAXCPU (kern.smp.maxcpus): 1024
+# module WORK_CPU_UNBOUND (objdump rtl_ips_nic_off): 1
+# sentinel_match: 0
+# 
+# console panics during run: 1
+
+# Console capture from the same RED run (before the reboot overwrote it):
+#   Fatal trap 12: page fault while in kernel mode
+#   fault virtual address   = 0x11aa8        (= 0x2355 * 8)
+#   instruction pointer     = 0x20:0xffffffff80ba469b  (callout_cc_add+0x5b)
+#   current process         = 0 (rtlwifi0 net80211 t)
+# Same stack as the pre-fix captures: callout_reset_sbt_on <- linux_queue_delayed_work_on
+# <- rtl_op_config <- lkpi_ic_scan_end <- scan_curchan_task.

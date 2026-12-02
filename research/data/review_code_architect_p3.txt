@@ -1,0 +1,4 @@
+C5: PLAUSIBLE  
+C6: PLAUSIBLE  
+Q4: Stage it: (1) attach+FW download, (2) scan/assoc, (3) traffic. A full register-level model with MSI, desc rings, and beacon replay is too much for one pass; incremental validation reduces risk.  
+OVERALL: APPROVE

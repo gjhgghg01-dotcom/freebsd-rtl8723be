@@ -1,0 +1,4 @@
+# RTLDEBUG 100 active reload cycles (load -> up -> scan in flight -> unload)
+# 2026-11-27T02:45:57Z
+# kernel: RTLDEBUG (INVARIANTS+WITNESS), host: QEMU/KVM
+mode=scan cycles=100 failures=0 panics=0 hung=0

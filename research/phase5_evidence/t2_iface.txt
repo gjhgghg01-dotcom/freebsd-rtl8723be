@@ -1,0 +1,15 @@
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+CREATE=0
+UP=0
+em0 lo0 wlan0
+wlan0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> metric 0 mtu 1500
+	options=0
+	ether 02:11:22:33:44:66
+	groups: wlan
+	ssid "" channel 3 (2422 MHz 11g)
+	regdomain FCC country US authmode OPEN privacy OFF txpower 30 bmiss 7
+	scanvalid 60 protmode CTS wme bintval 0
+	parent interface: rtlwifi0
+	media: IEEE 802.11 Wireless Ethernet autoselect (autoselect)
+	status: no carrier
+	nd6 options=29<PERFORMNUD,IFDISABLED,AUTO_LINKLOCAL>

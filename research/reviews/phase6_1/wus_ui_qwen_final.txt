@@ -1,0 +1,11 @@
+1. **RX pull guard (pci.c)** — Claim: `skb->len < pull_len` check makes `skb_pull` safe. Suspect: `pull_len` mixes driver-reported sizes (`rx_drvinfo_size`, `+24` flow field) with no clamp against per-chip max; a corrupt/oversized `rx_drvinfo_size` that still passes the len check pulls into payload, and `dev_kfree_skb_any` on an skb the stats path may still reference. Evidence: fuzz rx descriptors (drvinfo_size = 0, max, garbage) through T3 harness; confirm no post-pull underflow and single-free.
+
+2. **FW clock-off timer (hw.c)** — Claim: arming 50 ms post-init is safe. Suspect: `FW_PS_STATE_RF_OFF_LOW_PWR` may be sent before `fw_done` ack (T5 checks it, but init order vs. timer arm isn't shown), and the callback runs in softclock context — does `_rtl8723be_set_fw_clock_off` sleep or grab a mutex? Also `timer_delete_sync` in deinit vs. a re-armed timer after detach. Evidence: callout/lock-type assertion run with `RTL_ARM_FWCLKOFF_ON_INIT` on a WITNESS kernel; trace callback entry under `mtx_owned` checks.
+
+3. **Reverted op_stopped guard** — Claim: refuted by 4th panic with interface up. Suspect: T4 RED stack (`lkpi_ic_scan_end -> rtl_op_config -> delayed_work_on`) is unchanged in the default build; removing the guard treats correlation as causation. Evidence: one T4 capture with the guard re-added, DDB backtrace + `show epoch` as the phase report itself admits was missing.
+
+4. **Thread leak** — Claim: leak is lkpi's (`linux_80211.c:6903`), not the port's. Suspect: per-load +1 persists regardless; also `wiphy_name` used as workqueue name may dangle after wiphy teardown. Evidence: upstream lkpi fix reference or a local destroy in detach; leak count across 10 load/unload cycles.
+
+5. **EFUSE MAC change (:55→:66)** — Claim: sim asserts the new value. Suspect: tests updated to match the diff, not to a datasheet/efuse map; BSSID staying :55 while MAC is :66 could mask an address-assignment bug. Evidence: real 8723be efuse dump or spec citation for the locally-administered bit.
+
+Docs: none beyond #3's admitted gaps.

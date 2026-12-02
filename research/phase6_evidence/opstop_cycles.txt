@@ -1,0 +1,41 @@
+# op_stopped experiment — hypothesis REJECTED (2026-11-27)
+#
+# Hypothesis (proposed by both mimo reviewers and by me): the scan-end panic
+#   callout_reset_sbt_on <- linux_queue_delayed_work_on <- rtl_op_config
+#   <- lkpi_ic_scan_end <- scan_curchan_task
+# happens because ->config() arrives after ->stop() cancelled the delayed work.
+# Patch tried: rtlpriv->op_stopped set at the top of rtl_op_stop(), cleared in
+# rtl_op_start(), and rtl_op_config() returns 0 while it is set.
+#
+# Run 1 — smp=2, 100 data-path cycles (same loop as the other runs):
+#   RESULT label=opstopfix-smp2 requested=100 cycles=100 failures=2 hung=0 pings=90
+#   threads: rtlwifi0=100 net80211=0      (the usual linuxkpi leak)
+#   no panic in this run.
+#
+# Run 2 — smp=1, 60 data-path cycles (the configuration that panicked twice at
+# 2m17 and 10m44 without the patch):
+#   guest panicked again at Uptime 3m58s.  Serial console:
+#
+Fatal trap 12: page fault while in kernel mode
+current process		= 0 (rtlwifi0 net80211 t)
+panic: page fault
+#5  at callout_reset_sbt_on+0x1a1
+#6  at linux_queue_delayed_work_on+0x2a2
+#7  at rtl_op_config+0xd0
+#8  at lkpi_ic_scan_end+0x117
+#9  at scan_curchan_task+0x3c7
+#
+# +0xd0 is the return address of the *inlined* rtl_ips_nic_on/off call reached
+# from the IEEE80211_CONF_CHANGE_IDLE branch of rtl_op_config, i.e. the driver
+# was up and configuring a channel, not shutting down: op_stopped was false.
+#
+# Conclusion: the hypothesis is REFUTED.  The patch was reverted; it is not in
+# the tree.  The panic also occurs with the interface up, so it is not a
+# config-after-stop ordering bug.  The remaining candidates are:
+#   (a) the delayed_work's embedded callout/mutex being invalid at that moment
+#       (memory corruption or a lifetime bug in linuxkpi's delayed work),
+#   (b) the workqueue/rtl_priv lifetime after a previous cycle on this CPU,
+#   (c) net80211 re-entering ->config() from the scan thread without the
+#       driver's conf_mutex held (the driver takes it, so not this).
+# Discriminating them needs an INVARIANTS+WITNESS kernel (KASSERTs in
+# callout_reset are only compiled in there) and a DDB capture.

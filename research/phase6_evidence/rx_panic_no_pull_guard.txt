@@ -1,0 +1,40 @@
+# Unload-cycle RX panic with the skb_pull guard compiled out (RED)
+# 2026-11-27, FreeBSD 15.1-RELEASE GENERIC, QEMU rtl8723be-sim, MSI mode.
+#
+# Build: make clean && make RTL_NO_PULL_GUARD=1   (BUILD=0, ARTIFACT=1, 0 warnings)
+# Run:   100 data-path load/unload cycles (tests/vm/cycle100.sh), 1 ICMP/cycle
+# Result: panic at cycle ~61, guest rebooted (console log vm/run/console.log)
+#
+# Serial console excerpt:
+#
+Nov 27 14:59:39 freebsd dhclient[25702]: Interface wlan0 is down, dhclient exiting
+Fatal trap 12: page fault while in kernel mode
+cpuid = 1; apic id = 01
+fault virtual address	= 0x488
+fault code		= supervisor read data, page not present
+current process		= 12 (irq26: rtlwifi0)
+panic: page fault
+KDB: stack backtrace:
+#5  at _ieee80211_find_rxnode+0xde
+#6  at linuxkpi_ieee80211_rx+0x662
+#7  at _rtl_pci_rx_interrupt+0x548
+#8  at _rtl_pci_interrupt+0x38b
+#9  at lkpi_irq_handler+0x29
+#10 at ithread_loop+0x239
+Uptime: 43m20s
+#
+# What it does and does not prove
+# -------------------------------
+# [verified] The failure is inside the RX interrupt, in net80211's node lookup,
+#            at the moment wlan0 goes down / the module unloads.
+# [verified] With the guard present, the same loop ran 100/100 (msi=0) and
+#            100/100 (msi=1) clean in this session.
+# [NOT proven] that the missing skb_pull guard caused it: the guard never
+#            logged a "short RX frame" drop in the GREEN runs (0 occurrences in
+#            the 200-cycle console log), so on this workload it never fires.
+# [hypothesis] this is the same rare teardown race previously observed as an
+#            epoch_wait hang (2 in ~120 cycles before Phase 6.1), surfacing as a
+#            use-after-free of a net80211 node when an RX interrupt is still in
+#            flight while the VAP is destroyed.  The fix direction is the same:
+#            quiesce + drain before unregister; what is still missing is a DDB
+#            capture on an INVARIANTS kernel to identify the freed object.

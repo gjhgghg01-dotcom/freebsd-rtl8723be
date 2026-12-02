@@ -1,0 +1,9 @@
+1. src/Makefile:1-132 — duplicated/stale SRCS blocks risk -Werror break; fix: single SRCS list, build matrix `-Werror` × each RTL_DEBUG_*/RTL_NO_* knob in CI.
+2. src/Makefile (CFLAGS) — literal `\t` from prior edits leaks into flags; fix: grep `\\t`, replace with real tabs, add `make -n` lint.
+3. tests/vm/t5*.sh — set-diff over 698/1654 pairs is too weak; add semantic asserts from trace: LLT init done, PCIE_CTRL link-up, HISR bits cleared, each ring base+len, firmware download complete (last fw chunk write + ack).
+4. tests/vm/t5*.sh — volatile-range exclusion hides real regressions; fix: assert monotonic invariants instead of skipping.
+5. tests/vm/t6*.sh (personas table) — late-frame is diagnostic and rx-burst one-shot; table must read AMBER/pending, not GREEN. Fix: mark late-frame DIAG, rx-burst AMBER.
+6. tests/vm/t6*.sh — rx-burst repeatability: re-arm the one-shot (reset burst counter + re-enable tasklet) per cycle so it can be polled N cycles.
+7. sim/qemu/rtl8723be_efuse_image.h + tests/unit/test_efuse.c + tests/vm/t2*.sh — MAC 02:11:22:33:44:55 collides with BSSID; if changed to ...:66, update efuse header bytes, test_efuse.c expected MAC, T2 golden logs, and every `ifconfig wlan0 ether` workaround. Keep current MAC only if AP BSSID is also parameterized.
+8. tests/vm/*.sh — pass-with-absent risk: stale .ko (rebuild+`kldstat` check), missing ARTIFACT grep, unbounded waits and timeout-as-pass; fix: sha256 .ko, artifact assertions, bounded waits that fail.
+9. sim/qemu/rtl8723be_sim.c — verify no simulator-only shortcuts bypass semantic checks; gate behind `RTL_SIM_STRICT`.

@@ -1,0 +1,10 @@
+[18:37:09] REQUEST_START  sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus model=codex/gpt-5:free key_idx=2 attempt=1 max_attempts=8 effort=high
+[18:37:40] ERROR          sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus key_idx=2 attempt=1 RemoteDisconnected: Remote end closed connection without response
+[18:37:43] REQUEST_START  sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus model=codex/gpt-5:free key_idx=3 attempt=2 max_attempts=8 effort=high
+[18:38:14] ERROR          sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus key_idx=3 attempt=2 RemoteDisconnected: Remote end closed connection without response
+[18:38:19] REQUEST_START  sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus model=codex/gpt-5:free key_idx=4 attempt=3 max_attempts=8 effort=high
+[18:38:50] ERROR          sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus key_idx=4 attempt=3 RemoteDisconnected: Remote end closed connection without response
+[18:38:59] REQUEST_START  sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus model=codex/gpt-5:free key_idx=1 attempt=4 max_attempts=8 effort=high
+[18:39:30] ERROR          sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus key_idx=1 attempt=4 RemoteDisconnected: Remote end closed connection without response
+[18:39:46] REQUEST_START  sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus model=codex/gpt-5:free key_idx=2 attempt=5 max_attempts=8 effort=high
+[18:40:18] ERROR          sess=d5c86863475b slot=wus_lowlevel role=wus_lowlevel pool=wus key_idx=2 attempt=5 RemoteDisconnected: Remote end closed connection without response

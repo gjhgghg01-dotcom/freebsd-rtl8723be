@@ -1,0 +1,4 @@
+C1: SUSPECT: Exact field/dispatcher counts and tunable name are unverified; plausible but not certain from memory.
+C2: SUSPECT: rtlwifi's rtl_ops likely has more than one missing field (e.g., flush, get_survey) compared to FreeBSD's struct; "only reset_tsf" is too specific.
+Q2: Out-of-tree port faces API drift (FreeBSD changes without in-tree maintenance), missing locking/RCU semantics, and lack of automated build/test against kernel updates—unlike in-tree rtw88 which is continuously adapted.
+OVERALL: REVISE

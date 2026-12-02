@@ -1,0 +1,18 @@
+# T8 RSSI regression (2026-12-01T17:37:18Z)
+# persona: rtl8723be-sim,deaf-rssi=on (aggregate -106 dBm, AGC -40 dBm)
+
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+DRVLD=0
+CREATE=0
+UP=0
+SSID/MESH ID                      BSSID              CHAN RATE    S:N     INT CAPS
+SIM_RTL8723BE                     02:11:22:33:44:55    6   18M  -36:-96   100 ES  
+green: rssi_last=-36 rssi_from_agc=118 phystatus_zero=0
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+DRVLD=0
+CREATE=0
+UP=0
+SSID/MESH ID                      BSSID              CHAN RATE    S:N     INT CAPS
+SIM_RTL8723BE                     02:11:22:33:44:55    6   18M  -96:-96   100 ES  
+red: rssi_last=0 rssi_from_agc=0
+T8 GREEN

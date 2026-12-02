@@ -1,0 +1,18 @@
+== late-frame persona (2026-11-27T10:01:16Z) ==
+module built with RTL_DEBUG_DRAIN=1 (diagnostic: adds the drain pr_info only)
+trace: 1 late-frame event(s)
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+UNLOAD_RC=0
+=== dmesg ===
+rtlwifi_fwtest: registered 8214-byte synthetic image as rtlwifi_rtl8723befw_bin + _36_bin
+rtlwifi0: <rtlwifi> port 0xc000-0xc0ff mem 0xfebf0000-0xfebf7fff irq 11 at device 4.0 on pci0
+linuxkpi: Using chanctx emulation.
+rtlwifi: Using firmware rtlwifi/rtl8723befw_36.bin
+rtlwifi0: successfully loaded firmware image 'rtlwifi/rtl8723befw_36.bin'
+rtlwifi: rtlwifi: wireless switch is on
+wlan0: Ethernet address: 02:11:22:33:44:55
+wlan0: link state changed to UP
+rtlwifi: rtlwifi: pre-unregister RX drain: pending 0 -> 0 after 0 pass(es)
+wlan0: link state changed to DOWN
+rtlwifi0: detached
+pci0: <network> at device 4.0 (no driver attached)

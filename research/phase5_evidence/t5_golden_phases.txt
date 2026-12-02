@@ -1,0 +1,10 @@
+ring_bases = 8
+ap_mgmt:AP = 1
+ap_tx:AP = 1
+fw_done:fw = 1
+tx_frame:fc=0x0 = 1
+tx_frame:fc=0x108 = 1
+tx_frame:fc=0x40 = 1
+tx_frame:fc=0x80 = 1
+tx_frame:fc=0xa0 = 1
+tx_frame:fc=0xb0 = 1

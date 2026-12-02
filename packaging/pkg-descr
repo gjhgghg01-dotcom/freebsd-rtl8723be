@@ -1,0 +1,12 @@
+Out-of-tree FreeBSD kernel module for the Realtek RTL8723BE (PCI 10ec:b723)
+802.11n half-mini PCIe adapter, ported from the Linux rtlwifi driver through
+FreeBSD's linuxkpi / linuxkpi_wlan layer.
+
+The port carries the driver source it builds (rtl8723be + the shared rtlwifi
+core, cam, ps, efuse, pci transport and the btcoexist HAL) and installs
+/boot/modules/rtl8723be.ko, which the loader picks up automatically:
+
+  kld_list="/boot/modules/rtl8723be.ko"		# /etc/rc.conf
+
+The firmware image rtlwifi/rtl8723befw_36.bin is not embedded; it is loaded at
+run time through request_firmware() and is provided by net/wifi-firmware-kmod.

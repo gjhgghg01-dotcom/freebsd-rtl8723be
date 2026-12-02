@@ -1,0 +1,7 @@
+C3: PLAUSIBLE — sys/contrib/dev/rtw88 with __FreeBSD__ glue and KMOD=if_rtw88 via linuxkpi matches the known port; exact file counts unverifiable but consistent.
+
+C4: SUSPECT: cannot confirm that exact comment or a blanket non-loadable PCI restriction; comparable linuxkpi PCI drivers (iwlwifi) do load as kmods on 15.x, so the claim needs direct Makefile verification.
+
+Q3: Yes, realistically — rtw88/iwlwifi prove the pattern. Mandatory pieces: linuxkpi and linuxkpi_gpl kmods (loaded as dependencies), the driver's compat glue headers (linuxkpi wrappers, taskqueue, firmware loading via linuxkpi request_firmware), matching firmware kmods, and PCI bus glue — which may require in-kernel linuxkpi PCI support, so check whether PCI attachment compiles as a module or must be in the kernel config.
+
+OVERALL: REVISE

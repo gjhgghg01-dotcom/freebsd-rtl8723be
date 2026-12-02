@@ -1,0 +1,45 @@
+# Scan-end -> rtl_op_config -> queue_delayed_work panic (Phase 6.1)
+# 2026-11-27, FreeBSD 15.1-RELEASE GENERIC, QEMU rtl8723be-sim.
+#
+# Reproduced THREE times in this session, on three different builds:
+#   1) RTL_NO_PULL_GUARD, msi=1, -smp 1, during kldload/create/up/down/unload
+#   2) RTL_NO_PULL_GUARD, msi=1, -smp 1 (repeat)
+#   3) default build (guard present), msi=1, -smp 1  <-- NOT a RED-only bug
+#
+# Serial console (third occurrence, vm/run/console_smp1_panic.log):
+#
+kernel trap 12 with interrupts disabled
+Fatal trap 12: page fault while in kernel mode
+fault virtual address	= 0x2290
+current process		= 0 (rtlwifi0 net80211 t)
+panic: page fault
+KDB: stack backtrace:
+#5  at callout_reset_sbt_on+0x1a1
+#6  at linux_queue_delayed_work_on+0x2a2
+#7  at rtl_op_config+0x103
+#8  at lkpi_ic_scan_end+0x117
+#9  at scan_curchan_task+0x3c7
+#10 at taskqueue_run_locked+0x182
+#11 at taskqueue_thread_loop+0xc2
+Uptime: 10m44s
+#
+# Reading:
+# [verified] net80211's scan taskq thread calls the driver's ->config() from
+#            lkpi_ic_scan_end(); ->config() queues a delayed work (offset
+#            +0x103, the IPS/IDLE path) and callout_reset_sbt_on() faults on a
+#            callout whose lock/list state is not valid at that moment.
+# [verified] it happens with and without the skb_pull guard, with MSI, on one
+#            CPU, during the down/stop transition -- so it is a separate
+#            teardown-ordering bug, not an RX-length bug.
+# [hypothesis] rtl_op_stop() (ifconfig down) runs rtl_deinit_deferred_work()
+#            while net80211's scan has not finished; the scan-end callback then
+#            re-queues one of those delayed works.  Either the cancel/drain
+#            path leaves the callout unusable, or the workqueue is gone.
+#            Distinguishing the two needs an INVARIANTS+WITNESS kernel (the
+#            KASSERT in callout_reset_sbt_on does not exist on GENERIC) and a
+#            DDB capture; that build is ~70 min in this guest and was not done.
+#
+# Consequence: every gate that exercises "up -> scan -> down" is exposed to
+# this panic; a green 100-cycle run does not prove it absent (it appeared at
+# 10m44s here and at 43m20s in the RX-node variant).  T4 is RED for this
+# reason as well as for the epoch_wait hang.

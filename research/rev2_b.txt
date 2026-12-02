@@ -1,0 +1,5 @@
+Verify from your own knowledge. Max 100 words. Format: "B1: PLAUSIBLE" or "B1: SUSPECT: <why>" per item, then "RISK: <top risk>".
+B1: In FreeBSD 15.1 linuxkpi_wlan, hooks change_interface, switch_vif_chanctx, set_tim, rfkill_poll, suspend, resume are compile-safe (fields exist in ieee80211_ops) but have NO dispatch sites in linux_80211.c, so they never run at runtime.
+B2: linuxkpi mutex_lock is a macro over sx_xlock (struct mutex wraps struct sx), so driver mutexes appear as sx locks under WITNESS.
+B3: Staged QEMU RTL8723BE sim is sound: (1) BAR0 MMIO + EFUSE 256B + REG_MCUFWDL 0x0080 fw-download state machine + MSI/INTx, (2) TX/RX desc rings 40B/32B + scan/assoc via injected beacons, (3) traffic + INVARIANTS/WITNESS stress personas.
+B4: Mapping Linux driver module params to FreeBSD loader tunables (hw.rtlwifi.*) with module_param_named no-op macro is the right OOT idiom.

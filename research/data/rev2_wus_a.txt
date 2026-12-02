@@ -1,0 +1,5 @@
+A1: PLAUSIBLE — sys/modules/iwlwifi builds if_iwlwifi as a loadable kmod including pcie transport on 14/15-CURRENT, so a similar rtw88 comment claiming PCI can't be modular is likely stale.
+A2: PLAUSIBLE — QEMU has no stable out-of-tree device module ABI; module loading only picks up meson-declared in-tree modules, so custom hw/net device requires in-tree build.
+A3: PLAUSIBLE — bsd.kmod.mk with SYSDIR=/usr/src/sys builds kmods against installed headers; linuxkpi headers ship in src, no buildworld needed.
+
+RISK: A1 — exact rtw88 Makefile wording/version unverified; "stale" claim could misread a real build constraint.

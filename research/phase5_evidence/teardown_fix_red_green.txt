@@ -1,0 +1,14 @@
+# Teardown fix: RED vs GREEN (2026-11-26)
+
+## RED (fix compiled out: make RTL_NO_TEARDOWN_FIX=1)
+reload cycle -> panic:
+panic: page fault
+cpuid = 1
+time = 1795685401
+KDB: stack backtrace:
+
+## GREEN (fixed build)
+cycles_done=5 failures=0 panics=0
+0
+0
+ssh_rc=0

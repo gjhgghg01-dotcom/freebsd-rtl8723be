@@ -1,0 +1,13 @@
+# T5 replay (2026-11-29T19:59:40Z)
+PASS register stream: 698 writes identical
+PASS phase summary: 10 counters identical
+--- semantic contracts (LLT/PCIE_CTRL/HISR/rings/firmware) ---
+PASS llt_entries: 256 write ops
+PASS llt_chain: 256 checked, 1 non-sequential (1 wrap allowed), bad=[(255, 245)]
+PASS llt_terminator: 0xff terminator present
+PASS pcie_tx_kick: 47 single-bit TX kick writes to 0x0300
+PASS hisr_ack: 312 ack(s), 623 read(s)
+PASS ring_bases: rx=1 tx=7
+PASS ring_alignment: all bases 256-byte aligned and non-zero
+PASS fw_download: total=8184 ack=1 (no per-page event in the model)
+PASS semantic contracts: 8 checks

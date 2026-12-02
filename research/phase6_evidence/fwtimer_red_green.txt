@@ -1,0 +1,37 @@
+# fw_clockoff_timer RED/GREEN — GENERIC 15.1, 2026-11-27 (Phase 6.1)
+#
+# RED build: -DRTL_NO_FWTIMER_FIX -DRTL_ARM_FWCLKOFF_ON_INIT
+#            (no timer_setup(), but the timer is armed 50 ms after init)
+# GREEN build: -DRTL_ARM_FWCLKOFF_ON_INIT -DRTL_DEBUG_FWTIMER
+#            (timer_setup() + timer_delete_sync() + one arm at init)
+#
+# Guest: FreeBSD 15.1-RELEASE releng/15.1-n283562-96841ea08dcf GENERIC
+# Build: BUILD=0 ARTIFACT=1 WARN=0 for both variants
+#
+# GREEN: kldload=0, then the callback ran:
+#   rtlwifi: rtlwifi: fw_clockoff timer fired, fw_ready=0
+#   kldunload=0, no panic.
+#
+# RED: kldload returned 0, then the kernel panicked inside the callout
+# subsystem (serial console, vm/run/console.log):
+#
+Fatal trap 12: page fault while in kernel mode
+cpuid = 0; apic id = 00
+fault virtual address	= 0x30
+fault code		= supervisor read data, page not present
+current process		= 2 (clock (0))
+panic: page fault
+KDB: stack backtrace:
+#5 0xffffffff80ba53f5 at softclock_thread+0xe5
+#6 0xffffffff80b3d41b at fork_exit+0x7b
+#7 0xffffffff8106f58e at fork_trampoline+0xe
+Uptime: 14m35s
+#
+# Interpretation: an uninitialised struct callout (zeroed timer_list) was
+# armed with mod_timer(); softclock called a NULL/garbage function pointer.
+# This is exactly the failure the fix prevents.
+#
+# NOTE for anyone reproducing: bmake does not rebuild objects when only a knob
+# (-D...) changes.  A scripted RED/GREEN must `make clean` between variants;
+# without it the "RED" build silently reuses the GREEN objects and the panic
+# does not reproduce (observed in the first attempt).

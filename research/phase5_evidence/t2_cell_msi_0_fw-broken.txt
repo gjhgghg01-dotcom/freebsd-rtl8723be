@@ -1,0 +1,18 @@
+ok   build skipped (SKIP_BUILD=1, guest already has the modules)
+ok   if_rtlwifi.ko loaded
+ok   firmware provider registered
+ok   PCI 10ec:b723 visible
+ok   autoload not marked broken
+ok   EFUSE window exercised (31 reads in trace)
+ok   EEPROM_ID 0x8129 read from the EFUSE image
+ok   wlan0 created
+ok   wlan0 up
+ok   wlan0 in interface list
+ok   station MAC is 02:11:22:33:44:66 (EFUSE parsed, distinct from BSSID)
+trace: fw download finished: 8184 bytes, checksum_acked=0
+ok   fw-broken persona: model withholds the checksum
+ok   driver took the no-firmware path
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+ok   no panic
+--- persona=fw-broken failures=0 ---
+T2 GREEN (fw-broken)

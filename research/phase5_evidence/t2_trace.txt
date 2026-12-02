@@ -1,0 +1,56 @@
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 16368 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: <none>
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 0 bytes, checksum_acked=0
+trace: <none>
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: <none>
+trace: <none>
+trace: <none>
+trace: <none>
+trace: <none>
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=0
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 8184 bytes, checksum_acked=1
+trace: fw download finished: 31732 bytes, checksum_acked=1

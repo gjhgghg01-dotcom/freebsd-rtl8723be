@@ -1,0 +1,9 @@
+# T7 one-vCPU scan-end gate (green run), 2026-11-29T19:55:53Z
+# command: sh tests/vm/t7_smp1_cycles.sh 60
+# build: BUILD=0 ARTIFACT=1 FWBUILD=0 FWARTIFACT=1 
+# kernel MAXCPU (kern.smp.maxcpus): 1024
+# module WORK_CPU_UNBOUND (objdump rtl_ips_nic_off): 1024
+# sentinel_match: 1
+# compat.linuxkpi.msi="1"
+RESULT cycles=60 failures=0 hung=0 panics=0 pings=59 msi=1
+# console panics during run: 0

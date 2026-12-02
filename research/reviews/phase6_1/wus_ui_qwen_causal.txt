@@ -1,0 +1,7 @@
+- (a) Fact 3 stack: `scan_curchan_task -> lkpi_ic_scan_end -> rtl_op_config -> queue_delayed_work_on` means scan completion re-queues driver work during/after stop. Likely root cause: scan task outlives `->stop` and queues onto a workqueue/timer being torn down. [verified from stack; root cause hypothesis]
+- Default build can fire because the RX `skb_pull` guard is unrelated; `-smp 1` merely makes the scan/stop race reproducible. [hypothesis]
+- (b) No documented net80211/linuxkpi ordering rule I can cite. General rule: `->stop` must quiesce scan callbacks before deferred work/workqueue destruction; `->config` must not queue work once stopped. [hypothesis]
+- Minimal safe fix: stopped/detached check at `rtl_op_config` entry (no-op), abort scan then `cancel_delayed_work_sync` all works in `rtl_op_stop`, and drain scan task before `rtl_wq` destruction. [hypothesis]
+- Fact 5’s leaked `rtlwifi0` taskqueue thread makes workqueue lifetime suspect; verify actual destroy path versus fact 4. [hypothesis]
+- (c) Fact 2 likely separate: missing length guard lets truncated RX frames reach `_ieee80211_find_rxnode`. Different stack/domain. [hypothesis]
+- (d) Best next test: default build, `smp=1`, assert/log in `rtl_op_config` when stopped and in `queue_delayed_work_on`, then repeat loop. Discriminates ordering race from memory corruption. [hypothesis]

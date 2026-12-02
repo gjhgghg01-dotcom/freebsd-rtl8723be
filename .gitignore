@@ -1,0 +1,90 @@
+# ---- Build artefacts (never commit a binary) -------------------------------
+*.o
+*.obj
+*.ko
+*.ko.debug
+*.kld
+*.kmod
+*.cmd
+*.mod
+*.mod.c
+modules.order
+Module.symvers
+compile_commands.json
+.cache/
+
+# ---- Firmware blobs: proprietary Realtek, promoted via GitHub Releases -----
+*.bin
+*.ucode
+*.fw
+firmware/
+release-assets/
+
+# ---- Upstream source clones (large, read-only, re-created by scripts) ------
+clones/
+upstream/
+bsd-src-extra/
+
+# ---- VM artefacts ---------------------------------------------------------
+# The leading slash is deliberate: a bare "vm/" would also ignore scripts/vm/
+# and tests/vm/, which are the boot helpers and the gate scripts and MUST be
+# tracked. Anchoring keeps them visible; verify with:
+#   git check-ignore -v src/Makefile
+#   git ls-files scripts tests | head
+/vm/
+/freebsd-vm/
+*.qcow2
+*.img
+*.iso
+*.raw
+
+# ---- Per-run host artefacts (contain SSIDs, PSKs, MACs) -------------------
+report.txt
+last_report.txt
+stats*.txt
+wpa.log
+wpa_test.conf
+wpa_manual.conf
+dhclient.log
+dhclient.leases
+dmesg.txt
+uname.txt
+sysctl_kernel.txt
+summary.txt
+*.log
+!tests/golden/*.log
+!docs/**/*.log
+
+# ---- Scratch --------------------------------------------------------------
+scratch/
+tmp/
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# ---- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- Editors / OS ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---- Secrets (never commit) ----------------------------------------------
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+authorized_keys
+known_hosts
+*.env
+.env.*

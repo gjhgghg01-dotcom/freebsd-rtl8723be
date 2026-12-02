@@ -1,0 +1,43 @@
+# Panic: nullfunc TX report reported after ieee80211_unregister_hw()
+# 2026-11-29, GENERIC 15.1, QEMU rtl8723be-sim, T4 data-path reload cycles.
+# Driver tree: Phase-7 RX fix, WITHOUT the ack-queue drain (the RED state).
+# Command: sh tests/vm/t4_cycles.sh 20 data  (kldload -> create -> up -> scan
+#          -> join -> ping -> down -> kldunload, immediately per cycle)
+#
+# Fault: page fault at 0x0, kldunload, linuxkpi_ieee80211_tx_status+0x45
+# Path : rtl_pci_disconnect -> rtl_deinit_core ->
+#        rtl_free_entries_from_ack_queue -> rtl_tx_status ->
+#        ieee80211_tx_status -> linuxkpi_ieee80211_tx_status
+#
+# Why: _rtl_pci_tx_isr parks completed NULLFUNC frames in tx_report->queue
+# (pci.c:557) instead of reporting them; only the 1 s watchdog timeout or
+# rtl_deinit_core() releases them, and rtl_deinit_core() runs after
+# ieee80211_unregister_hw() freed the net80211 nodes those skbs carry.
+# Fix: rtl_drain_ack_queue(hw) in the pre-unregister teardown block.
+
+# (console.log was rotated by the next boot; the capture below is the exact
+#  text read from vm/run/console.log before that reboot)
+
+Fatal trap 12: page fault while in kernel mode
+cpuid = 1; apic id = 01
+fault virtual address	= 0x0
+fault code		= supervisor read data, page not present
+instruction pointer	= 0x20:0xffffffff80e00e0b
+current process		= 2025 (kldunload)
+panic: page fault
+KDB: stack backtrace:
+#0 0xffffffff80bd609d at kdb_backtrace+0x5d
+#1 0xffffffff80b86c06 at vpanic+0x136
+#2 0xffffffff80b86ac3 at panic+0x43
+#3 0xffffffff81097fcd at trap_pfault+0x37d
+#4 0xffffffff8106e568 at calltrap+0x8
+#5 0xffffffff80e01295 at linuxkpi_ieee80211_tx_status+0x45
+#6 0xffffffff82c24c9b at rtl_free_entries_from_ack_queue+0x5b
+#7 0xffffffff82c24aac at rtl_deinit_core+0x6c
+#8 0xffffffff82c30aec at rtl_pci_disconnect+0x38c
+#9 0xffffffff80e176f6 at linux_pci_detach_device+0x36
+#10 0xffffffff80e1a9c4 at linux_pci_detach+0x24
+#11 0xffffffff80bc3190 at device_detach+0x180
+#12 0xffffffff80bc2706 at devclass_driver_deleted+0x66
+#13 0xffffffff80bc2630 at devclass_delete_driver+0x80
+#14 0xffffffff80e18c47 at linux_pci_unregister_driver+0x97

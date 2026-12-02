@@ -1,0 +1,4 @@
+A1: PLAUSIBLE
+A2: PLAUSIBLE
+A3: PLAUSIBLE
+RISK: A1's inference from iwlwifi may not hold for rtw88's specific PCI glue; comment could still be accurate for that driver.

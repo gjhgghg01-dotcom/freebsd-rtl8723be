@@ -1,0 +1,4 @@
+# detach cycles (scan), 30 requested, 2026-11-27T10:05:28Z
+# command: sh tests/vm/detach_cycles.sh 30
+# sleeps: none (removed); RX drain: rtl_pci_drain_rx()
+mode=scan cycles=30 failures=0 panics=0 hung=0

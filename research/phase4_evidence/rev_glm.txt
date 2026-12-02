@@ -1,0 +1,8 @@
+C1: SUPPORT - module_init→SYSINIT and no-op MODULE_*/EXPORT_SYMBOL macros eliminate link collisions.
+C2: SUSPECT - linuxkpi params are sysctls, not loader tunables; tunable compat.linuxkpi.ant_sel wouldn't apply.
+C3: SUSPECT - 116-field count and "only reset_tsf absent" unverifiable; needs per-field audit.
+C4: SUPPORT - net80211/minstrel owns rate control; stubbing register/unregister is the standard port idiom.
+C5: SUPPORT - zero debugfs symbols in kernel; no-op stubs preserve call sites correctly.
+C6: SUSPECT - overlaying packed structs on u.action.u bodies is fragile; SMPS via addba path questionable.
+C7: SUPPORT - CONFIG_PM_SLEEP undefined yields empty dev_pm_ops; no PM callbacks dispatched, matching rtw88.
+C8: SUSPECT - disabling WERROR masks real bugs; warnings should be fixed or suppressed individually.

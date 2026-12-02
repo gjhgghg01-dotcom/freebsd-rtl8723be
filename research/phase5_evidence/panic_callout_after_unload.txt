@@ -1,0 +1,40 @@
+rtlwifi0: detached
+kernel trap 12 with interrupts disabled
+pci0: <network>
+ at device 4.0 (no driver attached)
+
+Fatal trap 12: page fault while in kernel mode
+cpuid = 1; apic id = 01
+fault virtual address	= 0xfffffe004955ca90
+fault code		= supervisor read data, page not present
+instruction pointer	= 0x20:0xffffffff80ba39e8
+stack pointer	        = 0x28:0xfffffe0048642d00
+frame pointer	        = 0x28:0xfffffe0048642d60
+code segment		= base 0x0, limit 0xfffff, type 0x1b
+			= DPL 0, pres 1, long 1, def32 0, gran 1
+processor eflags	= resume, IOPL = 0
+current process		= 11 (idle: cpu1)
+rdi: fffffe004955ca90 rsi: 0000000000008000 rdx: 00000000000177a6
+rcx: 00000000000077b6  r8: fffff8000314ebd8  r9: 0000000000000001
+rax: fffffe00018e4000 rbx: fffffe000189d300 rbp: fffffe0048642d60
+r10: fffffe0048642e88 r11: 0000000000000001 r12: 00000178a6000000
+r13: 00000000000177b6 r14: 00000177a6fe965a r15: 00000178a6000000
+trap number		= 12
+panic: page fault
+cpuid = 1
+time = 1795689030
+KDB: stack backtrace:
+#0 0xffffffff80bd609d at kdb_backtrace+0x5d
+#1 0xffffffff80b86c06 at vpanic+0x136
+#2 0xffffffff80b86ac3 at panic+0x43
+#3 0xffffffff81097fcd at trap_pfault+0x37d
+#4 0xffffffff8106e568 at calltrap+0x8
+#5 0xffffffff80b0dd66 at handleevents+0x186
+#6 0xffffffff80b0f74a at cpu_activeclock+0x6a
+#7 0xffffffff8105adb6 at cpu_idle+0xa6
+#8 0xffffffff80bbcd16 at sched_ule_idletd+0x546
+#9 0xffffffff80b3d41b at fork_exit+0x7b
+#10 0xffffffff8106f58e at fork_trampoline+0xe
+Uptime: 6m15s
+Automatic reboot in 15 seconds - press a key on the console to abort
+Rebooting...

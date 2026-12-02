@@ -1,0 +1,5 @@
+B1: PLAUSIBLE  
+B2: PLAUSIBLE  
+B3: PLAUSIBLE  
+B4: PLAUSIBLE  
+RISK: Simulation fidelity gaps may mask real-hardware timing/register quirks, leading to undetected driver faults.

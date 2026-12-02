@@ -1,0 +1,4 @@
+Verify from your own knowledge. Max 100 words. Format: "A1: PLAUSIBLE" or "A1: SUSPECT: <why>" per item, then "RISK: <top risk>".
+A1: FreeBSD rtw88 module Makefile comment "PCI needs to be compiled into the kernel and cannot be loaded" is STALE, because sys/modules/iwlwifi/Makefile builds KMOD=if_iwlwifi including its whole pcie/ transport as a loadable kmod on 15.x.
+A2: QEMU (v10/11, meson) has NO stable external ABI for out-of-tree hw device .so modules; QEMU_MODULE_DIR only searches QEMU's own meson-declared modules; custom PCI device must be added in-tree (hw/net/*.c + meson.build) and qemu-system-x86_64 rebuilt.
+A3: An OOT FreeBSD kmod can build against installed /usr/src/sys (SYSDIR) without buildworld, using bsd.kmod.mk + linuxkpi headers.

@@ -1,0 +1,15 @@
+Independent review request: porting Linux rtlwifi/rtl8723be (PCI 10ec:b723) to FreeBSD 15.1 as an OUT-OF-TREE kmod via linuxkpi_wlan (mac80211 compat), plus a register-level QEMU PCIe simulator. Verify each claim from your own knowledge; anti-hallucination gate. Be terse; number your answers. End with "OVERALL: APPROVE" or "OVERALL: REVISE" + the 3 highest risks.
+
+CLAIMS (verified against releng/15.1 @ bb03631f and torvalds/linux @ b6a9fa3 this session):
+C1. FreeBSD linuxkpi_wlan translates mac80211 drivers to net80211; ieee80211_ops struct in its mac80211.h has 116 op fields; 34 lkpi_80211_mo_* dispatchers exist in linux_80211.c; sta_add/sta_remove supported as legacy fallback; hw crypto behind compat.linuxkpi.80211.hw_crypto tunable.
+C2. Linux rtl_ops (rtlwifi core.c) assigns 30 ieee80211_ops fields; only reset_tsf is missing from FreeBSD's struct -> stub/#ifdef needed.
+C3. FreeBSD rtw88 port = Linux source imported under sys/contrib/dev/rtw88 with #if defined(__FreeBSD__) glue (29 files), built as KMOD=if_rtw88 via bsd.kmod.mk with -DLINUXKPI_VERSION=70000; rtw_ops assigns 40 fields incl. hw_scan, sta_add, switch_vif_chanctx, suspend, resume.
+C4. rtw88/rtw89 module Makefiles on releng/15.1 carry the comment "PCI parts; PCI needs to be compiled into the kernel and cannot be loaded" -> RISK that PCI-transport kmods cannot kldload on 15.1 (needs live test in VM).
+C5. rtlwifi driver facts: 12 module params (ant_sel, ips, swlps, fwlps, swenc, aspm, msi, dma64, int_clear, disable_watchdog, debug_*); 61 spin_lock_irqsave sites; 4 dma_alloc_coherent ring allocations (TX/RX desc+buffer, 40B/32B descriptors); request_irq with IRQF_SHARED + MSI variants; REG_MCUFWDL=0x0080 fw download; fw files rtl8723befw.bin/_36.bin; continues init without fw on failure.
+C6. QEMU device skeleton (per deepwiki): TypeInfo/.parent=TYPE_PCI_DEVICE/class_init with vendor_id/device_id/class_id; memory_region_init_io+pci_register_bar; msi_notify/msix_notify/pci_set_irq; pci_dma_read/write. Out-of-tree device module loading NOT yet verified (open question).
+
+QUESTIONS:
+Q1. Which of C1-C6 are you suspicious about and why?
+Q2. Top technical risks for an OUT-OF-TREE rtlwifi port that in-tree rtw88 avoided?
+Q3. Is the rtw88 contrib-import + __FreeBSD__ idiom reproducible OUT-OF-TREE (bsd.kmod.mk from /usr/src)? What minimum kernel source pieces does an OOT kmod need?
+Q4. For the QEMU simulator: register-level RTL8723BE model (BAR0 MMIO, MCUFWDL handshake, descriptor rings, MSI) — realistic for one dev, or should we stage it (attach+FW first, then scan/assoc, then traffic)?

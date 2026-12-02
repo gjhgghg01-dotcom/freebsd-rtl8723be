@@ -1,0 +1,41 @@
+# Thread-leak diagnosis — clean boot, one load/unload cycle at a time
+# 2026-11-27, FreeBSD 15.1-RELEASE GENERIC, QEMU rtl8723be-sim, MSI=1
+#
+# Counter: procstat -ta field 4 is TDNAME; "rtlwifi0" alone is the leaked
+# workqueue thread, "rtlwifi0 net80211 t" (truncated) is net80211's ic_tq.
+# Each load below is `kldload if_rtlwifi.ko`; each unload `kldunload
+# if_rtlwifi`; 2 s settle before counting.
+#
+# Raw:
+=== clean boot ===
+rtlwifi0=       0 net80211=0 rtl8723be_pci=0
+-- after load 0: rtlwifi0=       1 net80211=1 rtl8723be_pci=4
+-- after unload 0: rtlwifi0=       1 net80211=0 rtl8723be_pci=0
+-- after load 1: rtlwifi0=       2 net80211=1 rtl8723be_pci=4
+-- after unload 1: rtlwifi0=       2 net80211=0 rtl8723be_pci=0
+-- after load 2: rtlwifi0=       3 net80211=1 rtl8723be_pci=4
+-- after unload 2: rtlwifi0=       3 net80211=0 rtl8723be_pci=0
+=== one cycle WITH the vap left for detach to destroy ===
+-- before unload: rtlwifi0=       4 net80211=1 rtl8723be_pci=4
+-- after unload: rtlwifi0=       4 net80211=0 rtl8723be_pci=0
+#
+# What the three names are:
+#   rtl8723be_pci_0..3  the driver's own alloc_workqueue(cfg->name = 
+#                       "rtl8723be_pci", WQ_UNBOUND, 0)  -> freed every cycle
+#   rtlwifi0 net80211 t net80211's ic_tq (taskqueue_start_threads in
+#                       ieee80211.c:324)                  -> freed every cycle
+#   rtlwifi0            linuxkpi's per-hw workqueue:
+#                       linux_80211.c:6903 in
+#                       linuxkpi_ieee80211_ifattach():
+#                         lhw->workq = alloc_ordered_workqueue(
+#                             wiphy_name(hw->wiphy), 0);
+#                       No destroy_workqueue(lhw->workq) exists anywhere in
+#                       linux_80211.c (grep -n workq shows only 6903/6904,
+#                       8690, 8703), hence one leaked thread per ifattach.
+#
+# Cross-checks:
+#   sys/kern/subr_taskqueue.c taskqueue_free() -> taskqueue_terminate()
+#   ends the threads, so anything routed through taskqueue_free() cannot
+#   leak.  The 75-thread dump in detach_hang_epoch.txt is consistent with
+#   ~75 completed loads before the hang, not with ic_tq.
+#   This cannot be fixed from the OOT module: lhw is private to linux_80211.c.

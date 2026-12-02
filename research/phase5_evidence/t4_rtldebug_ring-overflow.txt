@@ -1,0 +1,3 @@
+# RTLDEBUG persona ring-overflow (spurious RDU every 17th RX, frame still delivered)
+# 2026-11-27T03:04:45Z
+mode=data cycles=3 failures=0 panics=0 pings=3 hung=0

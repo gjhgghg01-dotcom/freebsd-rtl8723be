@@ -1,0 +1,67 @@
+--- T1.1 compat values (host cc) ---
+ok   IEEE80211_TX_RC_USE_RTS_CTS                    1
+ok   IEEE80211_TX_RC_USE_CTS_PROTECT                2
+ok   IEEE80211_ADDBA_PARAM_TID_MASK                 60
+ok   ADDBA tid extracted from 0x123c                15
+ok   WLAN_CATEGORY_HT                               7
+ok   WLAN_ACTION_DELBA                              2
+ok   WLAN_REASON_QSTA_TIMEOUT                       39
+ok   SMPS control DISABLED                          0
+ok   SMPS control STATIC                            1
+ok   SMPS control DYNAMIC                           3
+ok   PCI_EXP_LNKCTL_CCC                             64
+ok   PCI vendor Intel                               32902
+ok   PCI vendor SiS                                 4153
+ok   PCI vendor AMD                                 4130
+ok   sizeof(struct rtl_bsd_ht_smps)                 2
+ok   offsetof(ht_smps, smps_control)                1
+ok   sizeof(struct rtl_bsd_delba)                   5
+ok   offsetof(delba, params)                        1
+ok   offsetof(delba, reason_code)                   3
+ok   SMPS action frame length                       27
+ok   DELBA action frame length                      30
+PASS: all compat values as documented
+--- T1.2 Makefile invariants ---
+ok   no explicit kmod.opts.mk include
+ok   no <sys/linuxkpi.h>
+ok   KMOD=if_rtlwifi
+ok   SYSDIR override for OOT
+ok   LINUXKPI_INCLUDES used
+ok   LINUXKPI_GENSRCS used
+ok   opt_wlan.h generated header
+ok   opt_inet.h generated header
+ok   opt_inet6.h generated header
+ok   KBUILD_MODNAME pinned to rtlwifi
+ok   LINUXKPI_VERSION=70000
+ok   compat header force-included
+ok   core src: base.c
+ok   core src: core.c
+ok   core src: pci.c
+ok   core src: cam.c
+ok   core src: efuse.c
+ok   core src: ps.c
+ok   core src: regd.c
+ok   core src: stats.c
+ok   core src: debug.c
+ok   rc.c excluded (net80211 owns rate control)
+ok   rtl8723com: dm_common.c
+ok   rtl8723com: fw_common.c
+ok   rtl8723com: phy_common.c
+ok   rtl8723be: dm.c
+ok   rtl8723be: fw.c
+ok   rtl8723be: hw.c
+ok   rtl8723be: led.c
+ok   rtl8723be: phy.c
+ok   rtl8723be: pwrseq.c
+ok   rtl8723be: rf.c
+ok   rtl8723be: sw.c
+ok   rtl8723be: table.c
+ok   rtl8723be: trx.c
+ok   btcoexist dispatcher
+ok   compat TU linked
+ok   PM disabled (no -DCONFIG_PM_SLEEP)
+ok   no firmware blobs in src/
+ok   no build artifacts in src/
+ok   KMOD name is if_rtlwifi
+PASS: Makefile invariants hold
+T1 GREEN

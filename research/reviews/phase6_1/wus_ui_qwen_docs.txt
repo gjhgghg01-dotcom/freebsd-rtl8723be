@@ -1,0 +1,10 @@
+| File | Line/topic | Claim | Verdict | Fix |
+|---|---|---|---|---|
+| docs/PHASE6_REPORT.fa.md | ~100 | Calibration not done “(phone model)” | Irrelevant phone; unsupported for PCIe RTL8723BE | Remove from all docs/translations, incl README.fa/HANDOFF/TEST_PLAN/INSTALL |
+| docs/PHASE6_REPORT.fa.md | Title | “All gates from fresh snapshot” | False: T4-on-RTLDEBUG not run; T4-generic RED | Retitle; add explicit gate-status table |
+| docs/PHASE6_REPORT.fa.md | “seven false claims” | Seven false claims | Miscount: one item is missing task, not false claim | Say six false claims plus one missing task |
+| docs/LEDGER.md | §6.2 | Epoch reference leaked/unbalanced | Unproven: no DDB `show epoch`; only absence in procstat sample | Downgrade to “no visible reader in sample; leak unproven”; record DDB not run |
+| Prior report | “100/100 cycles was luck” | Luck caused result | Unsupported; no evidence file backs rate claim | Replace with “not reproducible under current conditions; cause unexamined” |
+| README.md / README.fa.md | Maturity | Implied usable driver | Misleading: simulator-only, never physical hardware | State advanced alpha, simulator-only, never run on real hardware |
+| docs/INSTALL_FREEBSD_15_1.md | Safe first boot | Required safety checklist | Must contain: loader.conf auto-load ban; `kenv ips=0 fwlps=0 aspm=0 msi=1 ant_sel=…`; firmware path; `ifconfig destroy` before `kldunload`; `debug.debugger_on_panic=0` | Add checklist |
+| research/phase6_evidence/*.txt | Numeric consistency | Reported counts match evidence | Not inferable without evidence files; no filenames/numbers supplied | Compare every reported count to evidence; correct mismatches |

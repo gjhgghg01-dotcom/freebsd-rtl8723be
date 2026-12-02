@@ -1,0 +1,22 @@
+Code under review (FreeBSD 15.1 linuxkpi, rtlwifi OOT driver). Find SUSPECT issues only; one line each, no prose.
+
+static void rtl_pci_disconnect(pci_dev *pdev) {
+  wait_for_completion(&rtlpriv->firmware_loading_complete);
+  clear_bit(RTL_STATUS_INTERFACE_START, &rtlpriv->status);
+  rtlpriv->detached = true;                 /* every mac80211 op now no-ops */
+  rtlpriv->cfg->ops->disable_interrupt(hw);
+  set_hal_stop(rtl_hal(rtlpriv));
+  synchronize_irq(pdev->irq);
+  tasklet_kill(&rtlpriv->works.irq_tasklet);
+  cancel_work_sync(&rtlpriv->works.lps_change_work);
+  for (i=0;i<RTL_PCI_MAX_TX_QUEUE_COUNT;i++) drain_tx_ring_skbs(hw,i);
+  rtl_deinit_deferred_work(hw,false);        /* cancels 6 delayed_work timers */
+  if (rtlmac->act_scanning) { ieee80211_scan_completed(hw,&info_aborted); rtlmac->act_scanning=false; msleep(50); }
+  if (rtlmac->mac80211_registered==1) ieee80211_unregister_hw(hw);
+  rtl_pci_deinit(hw); rtl_deinit_core(hw); deinit_sw_vars(hw);
+  free_irq(...); pci_disable_msi(...); pci_iounmap(...); pci_disable_device(...);
+  ieee80211_free_hw(hw);
+}
+
+Context: rtl_op_stop() begins with `if (is_hal_stop(rtlhal)) return;` so on this path it never cancels work.
+net80211 calls ops->config() from linuxkpi_ieee80211_iffree() -> remove_chanctx, i.e. AFTER the driver is gone.

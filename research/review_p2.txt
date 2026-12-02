@@ -1,0 +1,4 @@
+Verify C3-C4 from your own knowledge; then answer Q3. Max 120 words total. Lines: "C3: PLAUSIBLE" or "C3: SUSPECT: <why>"; same for C4; then "Q3: <answer>". End "OVERALL: APPROVE" or "OVERALL: REVISE".
+C3: FreeBSD's rtw88 port = Linux source imported under sys/contrib/dev/rtw88 with "#if defined(__FreeBSD__)" glue in 29 files; built as KMOD=if_rtw88 (bsd.kmod.mk) with -DLINUXKPI_VERSION=70000; its rtw_ops assigns 40 fields incl. hw_scan, sta_add, switch_vif_chanctx, suspend, resume.
+C4: On releng/15.1, sys/modules/rtw88 and rtw89 Makefiles both carry the comment "PCI parts; PCI needs to be compiled into the kernel and cannot be loaded" - so a PCI-transport wifi kmod may NOT be kldload-able on 15.1.
+Q3: Can an OUT-OF-TREE kmod (bsd.kmod.mk, no kernel rebuild) realistically import Linux driver C files like rtw88 does? Which kernel-source pieces are mandatory?

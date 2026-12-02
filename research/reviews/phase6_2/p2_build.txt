@@ -1,0 +1,28 @@
+You are a skeptical FreeBSD build-system reviewer. Answer in <=200 words, plain text.
+
+FACTS:
+- OOT kmod built inside the guest with /usr/src/sys/conf/kmod.mk (no KERNBUILDDIR).
+- kmod.mk appends: CFLAGS+= -include ${.OBJDIR}/opt_global.h
+- The module Makefile has: CFLAGS+= ${LINUXKPI_INCLUDES} (which is
+  -include <linuxkpi>/linux/kconfig.h ...), then -include compat/rtlwifi_compat.h.
+- /usr/src/sys/amd64/include/param.h: #ifdef SMP -> MAXCPU 1024, else 1.
+- Measured with the exact build flags:
+  current order:  #define MAXCPU 1    #define SMP 1
+  opt_global first: #define MAXCPU 1024 #define SMP 1
+- The running kernel was built with MAXCPU=1024 (kern.smp.maxcpus=1024 and the
+  compiled cmpl $0x400 in linux_queue_delayed_work_on).
+- Consequence: WORK_CPU_UNBOUND (= MAXCPU) = 1 in the module, 1024 in the
+  kernel; queue_delayed_work() then asks callout_reset_on() for CPU 1, which
+  does not exist on the 1-vCPU guest.
+- Kernel bug precedent: FreeBSD bug 241697 (i915kms, custom kernel MAXCPU<256,
+  "Invalid CPU in callout 256"); emaste comment: OOT modules not picking up
+  kernel config options is a broad issue.
+
+FIX PROPOSED: add `-include ${.CURDIR}/opt_global.h` before ${LINUXKPI_INCLUDES}
+in src/Makefile (RFCTL_NO_OPT_FIRST knob to reproduce the old order).
+
+Your job: attack the fix. Is the include order sufficient and stable across
+make clean/rebuild? What else in the module can depend on MAXCPU or on other
+kernel options that opt_global.h carries? Is there a better standard fix
+(KERNBUILDDIR, -DMAXCPU, config.mk)? Format:
+SUSPECT: <one line> / WHY: <evidence> / VERDICT: agree|refute|partial.

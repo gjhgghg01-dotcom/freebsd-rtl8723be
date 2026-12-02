@@ -1,0 +1,9 @@
+1. RX guard unproven -> `RTL_NO_PULL_GUARD` compiles it out; `skb_pull()` still trusts `rx_drvinfo_size+rx_bufshift(+24)` -> settle with truncated-SKB injection on default build and proof no shipped config disables it.
+
+2. FW timer unsafe -> `timer_container_of` assumes exact object/lifetime; 50 ms init arming can fire during scan/config/teardown; `timer_delete_sync()` needs strict ordering -> settle with DDB stacks at fire, lifetime audit, default-build RED→GREEN.
+
+3. Knobs invalidate fix -> RED can disable guard/timer fix; default build is also T4 RED via `callout_reset_sbt_on <- linux_queue_delayed_work_on <- rtl_op_config <- lkpi_ic_scan_end` -> settle by deleting knobs or showing every supported config GREEN.
+
+4. Reverted `op_stopped` guard: none as a fix; config/scan_end race still suspect -> “interface up” panics do not exclude stale workqueue/scan state -> settle with cancel/join proof and serialized teardown traces.
+
+5. Sim/docs insufficient -> simulator-only GREENs; EFUSE MAC/BSSID mismatch, unreproduced epoch hang, no DDB/RTLDEBUG, leaked `rtlwifi0` workqueue per load -> settle with hardware soak (MSI/INTx, 1/2 vCPU), reload leak counts, captured logs.

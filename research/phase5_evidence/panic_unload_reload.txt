@@ -1,0 +1,52 @@
+rtlwifi0: detached
+pci0: <network> at device 4.0 (no driver attached)
+rtlwifi0: <rtlwifi> port 0xc000-0xc0ff mem 0xfebf0000-0xfebf7fff irq 11 at device 4.0 on pci0
+linuxkpi: Using chanctx emulation.
+rtlwifi: Using firmware rtlwifi/rtl8723befw_36.bin
+rtlwifi0: successfully loaded firmware image 'rtlwifi/rtl8723befw_36.bin'
+rtlwifi: rtlwifi: wireless switch is on
+wlan0: Ethernet address: 02:00:00:00:00:05
+
+
+Fatal trap 12: page fault while in kernel mode
+cpuid = 1; apic id = 01
+fault virtual address	= 0x488
+fault code		= supervisor read data, page not present
+instruction pointer	= 0x20:0xffffffff80b62199
+stack pointer	        = 0x28:0xfffffe004a9c49d0
+frame pointer	        = 0x28:0xfffffe004a9c4a50
+code segment		= base 0x0, limit 0xfffff, type 0x1b
+			= DPL 0, pres 1, long 1, def32 0, gran 1
+processor eflags	= interrupt enabled, resume, IOPL = 0
+current process		= 1905 (kldunload)
+rdi: fffffe004bbcc798 rsi: 0000000000000004 rdx: 0000000000000000
+rcx: fffffe004bbcc780  r8: 0000000000000001  r9: 0000000000000000
+rax: 0000000000000000 rbx: fffff8003e2f4780 rbp: fffffe004a9c4a50
+r10: 0000000000000008 r11: fffff8000883bf00 r12: 0000000000000000
+r13: fffff8003e2f4780 r14: fffffe004a9c49f0 r15: fffffe004bbcc798
+trap number		= 12
+panic: page fault
+cpuid = 1
+time = 1795682076
+KDB: stack backtrace:
+#0 0xffffffff80bd609d at kdb_backtrace+0x5d
+#1 0xffffffff80b86c06 at vpanic+0x136
+#2 0xffffffff80b86ac3 at panic+0x43
+#3 0xffffffff81097fcd at trap_pfault+0x37d
+#4 0xffffffff8106e568 at calltrap+0x8
+#5 0xffffffff80cf7fb7 at ieee80211_ageq_remove+0x107
+#6 0xffffffff80cf7fec at ieee80211_ageq_drain_node+0xc
+#7 0xffffffff80d1e5d7 at node_cleanup+0x97
+#8 0xffffffff80d1e505 at node_free+0x25
+#9 0xffffffff80e040c7 at lkpi_ieee80211_free_skb_mbuf+0x37
+#10 0xffffffff80e220e7 at linuxkpi_kfree_skb+0x37
+#11 0xffffffff82c31f4e at _rtl_pci_free_tx_ring+0x8e
+#12 0xffffffff82c304ed at rtl_pci_deinit+0x7d
+#13 0xffffffff82c305df at rtl_pci_disconnect+0x8f
+#14 0xffffffff80e176f6 at linux_pci_detach_device+0x36
+#15 0xffffffff80e1a9c4 at linux_pci_detach+0x24
+#16 0xffffffff80bc3190 at device_detach+0x180
+#17 0xffffffff80bc2706 at devclass_driver_deleted+0x66
+Uptime: 5m57s
+Automatic reboot in 15 seconds - press a key on the console to abort
+Rebooting...

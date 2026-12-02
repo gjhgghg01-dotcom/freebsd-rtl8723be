@@ -1,0 +1,9 @@
+BUILD=0
+WARNINGS=0
+ERRORS=0
+-rw-r--r--  1 root 1000 692568 Nov 29 20:02 if_rtlwifi.ko
+SHA256 (if_rtlwifi.ko) = 208a1a8bdb84a5764aa12bb1a11a35b6baf9347a5dc3d03ae32c5d30de76c6d0
+sym=000000000000fe50 stop=0xfed0
+    febb: bf 00 04 00 00               	movl	$0x400, %edi            # imm = 0x400
+kern.smp.maxcpus=1024
+SHA256 (if_rtlwifi.ko) = 208a1a8bdb84a5764aa12bb1a11a35b6baf9347a5dc3d03ae32c5d30de76c6d0

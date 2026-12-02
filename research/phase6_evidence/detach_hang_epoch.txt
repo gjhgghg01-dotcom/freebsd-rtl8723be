@@ -1,0 +1,338 @@
+# Unload hang in if_detach's epoch wait -- captured 2026-11-27, GENERIC
+# Reproducer: tests/vm/detach_cycles.sh with the settle sleep compiled out
+#             (RTL_NO_SETTLE); hung at cycle ~44 of a 100-cycle data run.
+# Guest: FreeBSD 15.1-RELEASE releng/15.1-n283562-96841ea08dcf GENERIC
+#
+# procstat -kk <kldunload pid> after 17 minutes:
+ 9239 100196 kldunload           -                   mi_switch+0xbc sched_ule_bind+0x61 ck_epoch_synchronize_wait+0x1a5 epoch_wait_preempt+0x9a _if_delgroup_locked+0x115 if_detach_internal+0xbf if_detach+0x5c ieee80211_vap_detach+0x71 lkpi_ic_vap_delete+0xdd wlan_clone_destroy+0x12 if_clone_destroyif_flags+0x5e if_clone_destroyif+0x33 ieee80211_vap_destroy+0x3c ieee80211_ifdetach+0xbc linuxkpi_ieee80211_unregister_hw+0x38 rtl_pci_disconnect+0x3a0 linux_pci_detach_device+0x36 linux_pci_detach+0x24 
+#
+# Threads inside ieee80211/net_epoch when the stack was taken:
+#   1 line(s) total, of which the kldunload
+#   stack above is the only one -- no reader thread is visible in the system.
+#
+# Leaked taskqueue threads named rtlwifi0 at that moment:
+#   75 thread lines
+#
+# Full procstat -kk -a dump follows.
+  PID    TID COMM                TDNAME              KSTACK                       
+    0 100000 kernel              -                   mi_switch+0xbc _sleep+0x19e mi_startup+0x123 btext+0x23 
+    0 100005 kernel              softirq_0           mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100006 kernel              softirq_1           mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100007 kernel              if_io_tqg_0         mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100008 kernel              if_io_tqg_1         mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100009 kernel              if_config_tqg_0     mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100010 kernel              kqueue_ctx taskq    mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100011 kernel              jail_remove taskq   mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100012 kernel              bus taskq           mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100015 kernel              thread taskq        mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100017 kernel              aiod_kick taskq     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100018 kernel              deferred_unmount ta mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100019 kernel              inm_free taskq      mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100020 kernel              in6m_free taskq     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100021 kernel              linuxkpi_irq_wq     mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100022 kernel              linuxkpi_short_wq_0 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100023 kernel              linuxkpi_short_wq_1 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100024 kernel              linuxkpi_short_wq_2 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100025 kernel              linuxkpi_short_wq_3 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100026 kernel              linuxkpi_long_wq_0  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100027 kernel              linuxkpi_long_wq_1  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100028 kernel              linuxkpi_long_wq_2  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100029 kernel              linuxkpi_long_wq_3  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100034 kernel              firmware taskq      mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100038 kernel              crypto_0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100039 kernel              crypto_1            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100048 kernel              if_em0_tq           mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100055 kernel              acpi_task_0         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100056 kernel              acpi_task_1         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100057 kernel              acpi_task_2         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100059 kernel              mca taskq           mi_switch+0xbc sched_ule_bind+0x61 mca_scan_cpus+0x84 taskqueue_run_locked+0x182 taskqueue_thread_loop+0xc2 fork_exit+0x7b fork_trampoline+0xe 
+    0 100060 kernel              CAM taskq           mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100140 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100167 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100208 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100242 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100264 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100306 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100332 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100366 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100400 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100434 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100456 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100482 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100532 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100582 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100616 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100658 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100680 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100706 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100732 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100754 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100780 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100822 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100856 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100890 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100924 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100958 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100992 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101020 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101054 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101080 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101114 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101124 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101134 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101144 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101154 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101164 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101174 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101184 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101194 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101204 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101214 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101224 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101234 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101244 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101254 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101264 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101274 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101284 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101294 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101304 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101314 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101324 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101334 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101344 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101354 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101365 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101375 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101385 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101395 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101405 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101418 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101440 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101466 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101488 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101542 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101592 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101618 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101640 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101674 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101708 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101730 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101764 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101790 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101808 kernel              rtl8723be_pci_0     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101809 kernel              rtl8723be_pci_1     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101810 kernel              rtl8723be_pci_2     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101811 kernel              rtl8723be_pci_3     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101812 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 101813 kernel              rtlwifi0 net80211 t mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    1 100002 init                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+    2 100031 clock               clock (0)           mi_switch+0xbc softclock_thread+0x9c fork_exit+0x7b fork_trampoline+0xe 
+    2 100032 clock               clock (1)           mi_switch+0xbc softclock_thread+0x9c fork_exit+0x7b fork_trampoline+0xe 
+    3 100040 crypto              -                   mi_switch+0xbc _sleep+0x19e crypto_dispatch_thread+0x193 fork_exit+0x7b fork_trampoline+0xe 
+    3 100041 crypto              crypto returns 0    mi_switch+0xbc _sleep+0x19e crypto_ret_thread+0x144 fork_exit+0x7b fork_trampoline+0xe 
+    3 100042 crypto              crypto returns 1    mi_switch+0xbc _sleep+0x19e crypto_ret_thread+0x144 fork_exit+0x7b fork_trampoline+0xe 
+    4 100043 cam                 doneq0              mi_switch+0xbc _sleep+0x19e xpt_done_td+0x8b fork_exit+0x7b fork_trampoline+0xe 
+    4 100044 cam                 async               mi_switch+0xbc _sleep+0x19e xpt_async_td+0x84 fork_exit+0x7b fork_trampoline+0xe 
+    4 100061 cam                 scanner             mi_switch+0xbc _sleep+0x19e xpt_scanner_thread+0x88 fork_exit+0x7b fork_trampoline+0xe 
+    5 100045 busdma              -                   mi_switch+0xbc _sleep+0x19e busdma_thread+0xd9 fork_exit+0x7b fork_trampoline+0xe 
+    6 100058 rand_harvestq       -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c random_kthread+0xa7 fork_exit+0x7b fork_trampoline+0xe 
+    7 100062 pagedaemon          dom0                mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c vm_pageout_worker+0x231 vm_pageout+0x1d7 fork_exit+0x7b fork_trampoline+0xe 
+    7 100067 pagedaemon          laundry: dom0       mi_switch+0xbc _sleep+0x19e vm_pageout_laundry_worker+0xc89 fork_exit+0x7b fork_trampoline+0xe 
+    7 100068 pagedaemon          uma                 mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c uma_reclaim_worker+0xe8 fork_exit+0x7b fork_trampoline+0xe 
+    8 100063 vmdaemon            -                   mi_switch+0xbc _sleep+0x19e vm_daemon+0x96 fork_exit+0x7b fork_trampoline+0xe 
+    9 100064 bufdaemon           -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c buf_daemon+0x181 fork_exit+0x7b fork_trampoline+0xe 
+    9 100069 bufdaemon           bufspacedaemon-0    mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c bufspace_daemon+0x3fd fork_exit+0x7b fork_trampoline+0xe 
+    9 100075 bufdaemon           / worker            mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c softdep_flush+0x1a1 fork_exit+0x7b fork_trampoline+0xe 
+   10 100001 audit               -                   mi_switch+0xbc _cv_wait+0xf5 audit_worker+0x73 fork_exit+0x7b fork_trampoline+0xe 
+   11 100003 idle                idle: cpu0          mi_switch+0xbc sched_ule_idletd+0x546 fork_exit+0x7b fork_trampoline+0xe 
+   11 100004 idle                idle: cpu1          mi_switch+0xbc sched_ule_idletd+0x546 fork_exit+0x7b fork_trampoline+0xe 
+   12 100013 intr                swi6: task queue    mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100014 intr                swi6: Giant taskq                                
+   12 100016 intr                swi5: fast taskq                                 
+   12 100033 intr                swi1: netisr 0      mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100046 intr                irq14: ata0                                      
+   12 100047 intr                irq15: ata1         mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100049 intr                irq24: virtio_pci0                               
+   12 100050 intr                irq25: virtio_pci0  mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100051 intr                irq1: atkbd0        mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100052 intr                irq12: psm0                                      
+   12 100053 intr                irq7: ppc0                                       
+   12 100054 intr                swi0: uart          mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100078 intr                irq9: acpi0 intsmb0                              
+   12 100142 intr                irq11: em0:irq0+    ithread_loop+0x38e fork_exit+0x7b fork_trampoline+0xe 
+   13 100035 geom                g_event             mi_switch+0xbc _sleep+0x19e g_run_events+0x5c fork_exit+0x7b fork_trampoline+0xe 
+   13 100036 geom                g_up                mi_switch+0xbc _sleep+0x19e g_io_schedule_up+0x5c g_up_procbody+0x6c fork_exit+0x7b fork_trampoline+0xe 
+   13 100037 geom                g_down              mi_switch+0xbc _sleep+0x19e g_io_schedule_down+0x4c g_down_procbody+0x6c fork_exit+0x7b fork_trampoline+0xe 
+   14 100065 vnlru               -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c vnlru_proc+0x2a3 fork_exit+0x7b fork_trampoline+0xe 
+   15 100066 syncer              -                   mi_switch+0xbc sleepq_timedwait+0x2f _cv_timedwait_sbt+0x116 sched_sync+0x7e6 fork_exit+0x7b fork_trampoline+0xe 
+  723 100098 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  726 100097 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  786 100094 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _cv_timedwait_sig_sbt+0x116 seltdwait+0x72 kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  826 100079 devd                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _cv_timedwait_sig_sbt+0x116 seltdwait+0x72 kern_select+0xa2f sys_select+0x57 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1097 100073 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kqueue_scan+0xa11 kqueue_kevent+0x13b kern_kevent_fp+0x66 kern_kevent_generic+0xdf sys_kevent+0x61 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1100 100109 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1101 100118 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1277 100080 sshd                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_ppoll+0x70 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1315 100106 cron                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _sleep+0x180 kern_clock_nanosleep+0x24f sys_nanosleep+0x3b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1334 100072 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1335 100107 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1336 100105 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1337 100076 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1338 100121 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1339 100122 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1340 100123 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1341 100124 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1342 100125 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 7357 100182 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 7359 100197 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_ppoll+0x70 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 7360 100108 sh                  -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 9239 100196 kldunload           -                   mi_switch+0xbc sched_ule_bind+0x61 ck_epoch_synchronize_wait+0x1a5 epoch_wait_preempt+0x9a _if_delgroup_locked+0x115 if_detach_internal+0xbf if_detach+0x5c ieee80211_vap_detach+0x71 lkpi_ic_vap_delete+0xdd wlan_clone_destroy+0x12 if_clone_destroyif_flags+0x5e if_clone_destroyif+0x33 ieee80211_vap_destroy+0x3c ieee80211_ifdetach+0xbc linuxkpi_ieee80211_unregister_hw+0x38 rtl_pci_disconnect+0x3a0 linux_pci_detach_device+0x36 linux_pci_detach+0x24 
+ 9282 101013 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 9284 101360 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_ppoll+0x70 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 9285 100092 sh                  -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 9286 100132 procstat            -                   sysctl_kern_proc_kstack+0x23e sysctl_root_handler_locked+0x91 sysctl_root+0x268 userland_sysctl+0x1a6 sys___sysctl+0x65 amd64_syscall+0x126 fast_syscall_common+0xf8 
+
+# ============================================================
+# Second capture, same day: 60-cycle data run WITH the settle sleep
+# (the shipped default). Hung at cycle ~27. Same wait, same stack:
+#   epoch_wait_preempt <- _if_delgroup_locked <- if_delgroup <-
+#   ifc_unlink_ifp <- if_clone_destroyif_flags <- ... <-
+#   ieee80211_vap_destroy <- ieee80211_ifdetach <-
+#   linuxkpi_ieee80211_unregister_hw <- rtl_pci_disconnect
+# Conclusion: the settle sleep is NOT load-bearing -- both builds hang.
+# ============================================================
+ 5241 100130 kldunload           -                   mi_switch+0xbc sched_ule_bind+0x61 ck_epoch_synchronize_wait+0x1a5 epoch_wait_preempt+0x9a _if_delgroup_locked+0x115 if_delgroup+0xb2 ifc_unlink_ifp+0xa1 if_clone_destroyif_flags+0x3a if_clone_destroyif+0x33 ieee80211_vap_destroy+0x3c ieee80211_ifdetach+0xbc linuxkpi_ieee80211_unregister_hw+0x38 rtl_pci_disconnect+0x35d linux_pci_detach_device+0x36 linux_pci_detach+0x24 device_detach+0x180 devclass_driver_deleted+0x66 devclass_delete_driver+0x80 
+#
+# Full second dump follows.
+  PID    TID COMM                TDNAME              KSTACK                       
+    0 100000 kernel              -                   mi_switch+0xbc _sleep+0x19e mi_startup+0x123 btext+0x23 
+    0 100005 kernel              softirq_0           mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100006 kernel              softirq_1           mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100007 kernel              if_io_tqg_0         mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100008 kernel              if_io_tqg_1         mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100009 kernel              if_config_tqg_0     mi_switch+0xbc msleep_spin_sbt+0x16a gtaskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100010 kernel              kqueue_ctx taskq    mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100011 kernel              jail_remove taskq   mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100012 kernel              bus taskq           mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100015 kernel              thread taskq        mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100017 kernel              aiod_kick taskq     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100018 kernel              deferred_unmount ta mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100019 kernel              inm_free taskq      mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100020 kernel              in6m_free taskq     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100021 kernel              linuxkpi_irq_wq     mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100022 kernel              linuxkpi_short_wq_0 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100023 kernel              linuxkpi_short_wq_1 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100024 kernel              linuxkpi_short_wq_2 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100025 kernel              linuxkpi_short_wq_3 mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100026 kernel              linuxkpi_long_wq_0  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100027 kernel              linuxkpi_long_wq_1  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100028 kernel              linuxkpi_long_wq_2  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100029 kernel              linuxkpi_long_wq_3  mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100034 kernel              firmware taskq      mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100038 kernel              crypto_0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100039 kernel              crypto_1            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100048 kernel              if_em0_tq           mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100055 kernel              acpi_task_0         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100056 kernel              acpi_task_1         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100057 kernel              acpi_task_2         mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100059 kernel              mca taskq           mi_switch+0xbc msleep_spin_sbt+0x16a taskqueue_thread_loop+0xf1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100060 kernel              CAM taskq           mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100135 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100150 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100180 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100202 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100224 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100246 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100268 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100329 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100364 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100386 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100408 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100430 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100460 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100502 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100536 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100570 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100600 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100634 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100664 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100714 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100736 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100762 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100792 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100826 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100872 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100912 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100942 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100972 kernel              rtl8723be_pci_0     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100973 kernel              rtl8723be_pci_1     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100974 kernel              rtl8723be_pci_2     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100975 kernel              rtl8723be_pci_3     mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100976 kernel              rtlwifi0            mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    0 100977 kernel              rtlwifi0 net80211 t mi_switch+0xbc _sleep+0x19e taskqueue_thread_loop+0xb1 fork_exit+0x7b fork_trampoline+0xe 
+    1 100002 init                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+    2 100031 clock               clock (0)           mi_switch+0xbc softclock_thread+0x9c fork_exit+0x7b fork_trampoline+0xe 
+    2 100032 clock               clock (1)           mi_switch+0xbc softclock_thread+0x9c fork_exit+0x7b fork_trampoline+0xe 
+    3 100040 crypto              -                   mi_switch+0xbc _sleep+0x19e crypto_dispatch_thread+0x193 fork_exit+0x7b fork_trampoline+0xe 
+    3 100041 crypto              crypto returns 0    mi_switch+0xbc _sleep+0x19e crypto_ret_thread+0x144 fork_exit+0x7b fork_trampoline+0xe 
+    3 100042 crypto              crypto returns 1    mi_switch+0xbc _sleep+0x19e crypto_ret_thread+0x144 fork_exit+0x7b fork_trampoline+0xe 
+    4 100043 cam                 doneq0              mi_switch+0xbc _sleep+0x19e xpt_done_td+0x8b fork_exit+0x7b fork_trampoline+0xe 
+    4 100044 cam                 async               mi_switch+0xbc _sleep+0x19e xpt_async_td+0x84 fork_exit+0x7b fork_trampoline+0xe 
+    4 100061 cam                 scanner             mi_switch+0xbc _sleep+0x19e xpt_scanner_thread+0x88 fork_exit+0x7b fork_trampoline+0xe 
+    5 100045 busdma              -                   mi_switch+0xbc _sleep+0x19e busdma_thread+0xd9 fork_exit+0x7b fork_trampoline+0xe 
+    6 100058 rand_harvestq       -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c random_kthread+0xa7 fork_exit+0x7b fork_trampoline+0xe 
+    7 100062 pagedaemon          dom0                mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c vm_pageout_worker+0x231 vm_pageout+0x1d7 fork_exit+0x7b fork_trampoline+0xe 
+    7 100067 pagedaemon          laundry: dom0       mi_switch+0xbc _sleep+0x19e vm_pageout_laundry_worker+0xc89 fork_exit+0x7b fork_trampoline+0xe 
+    7 100068 pagedaemon          uma                 mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c uma_reclaim_worker+0xe8 fork_exit+0x7b fork_trampoline+0xe 
+    8 100063 vmdaemon            -                   mi_switch+0xbc _sleep+0x19e vm_daemon+0x96 fork_exit+0x7b fork_trampoline+0xe 
+    9 100064 bufdaemon           -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c buf_daemon+0x181 fork_exit+0x7b fork_trampoline+0xe 
+    9 100069 bufdaemon           bufspacedaemon-0    mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c bufspace_daemon+0x3fd fork_exit+0x7b fork_trampoline+0xe 
+    9 100078 bufdaemon           / worker            mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c softdep_flush+0x1a1 fork_exit+0x7b fork_trampoline+0xe 
+   10 100001 audit               -                   mi_switch+0xbc _cv_wait+0xf5 audit_worker+0x73 fork_exit+0x7b fork_trampoline+0xe 
+   11 100003 idle                idle: cpu0          mi_switch+0xbc sched_ule_idletd+0x546 fork_exit+0x7b fork_trampoline+0xe 
+   11 100004 idle                idle: cpu1          mi_switch+0xbc sched_ule_idletd+0x546 fork_exit+0x7b fork_trampoline+0xe 
+   12 100013 intr                swi6: task queue    mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100014 intr                swi6: Giant taskq                                
+   12 100016 intr                swi5: fast taskq                                 
+   12 100033 intr                swi1: netisr 0      mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100046 intr                irq14: ata0                                      
+   12 100047 intr                irq15: ata1         mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100049 intr                irq24: virtio_pci0                               
+   12 100050 intr                irq25: virtio_pci0  mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100051 intr                irq1: atkbd0        mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100052 intr                irq12: psm0                                      
+   12 100053 intr                irq7: ppc0                                       
+   12 100054 intr                swi0: uart          mi_switch+0xbc ithread_loop+0x87 fork_exit+0x7b fork_trampoline+0xe 
+   12 100082 intr                irq9: acpi0 intsmb0                              
+   12 100137 intr                irq11: em0:irq0+    ithread_loop+0x38e fork_exit+0x7b fork_trampoline+0xe 
+   13 100035 geom                g_event             mi_switch+0xbc _sleep+0x19e g_run_events+0x5c fork_exit+0x7b fork_trampoline+0xe 
+   13 100036 geom                g_up                mi_switch+0xbc _sleep+0x19e g_io_schedule_up+0x5c g_up_procbody+0x6c fork_exit+0x7b fork_trampoline+0xe 
+   13 100037 geom                g_down              mi_switch+0xbc _sleep+0x19e g_io_schedule_down+0x4c g_down_procbody+0x6c fork_exit+0x7b fork_trampoline+0xe 
+   14 100065 vnlru               -                   mi_switch+0xbc sleepq_timedwait+0x2f _sleep+0x18c vnlru_proc+0x2a3 fork_exit+0x7b fork_trampoline+0xe 
+   15 100066 syncer              -                   mi_switch+0xbc sleepq_timedwait+0x2f _cv_timedwait_sbt+0x116 sched_sync+0x7e6 fork_exit+0x7b fork_trampoline+0xe 
+  729 100088 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  732 100095 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  792 100094 dhclient            -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _cv_timedwait_sig_sbt+0x116 seltdwait+0x72 kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+  832 100074 devd                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _cv_timedwait_sig_sbt+0x116 seltdwait+0x72 kern_select+0xa2f sys_select+0x57 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1103 100077 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kqueue_scan+0xa11 kqueue_kevent+0x13b kern_kevent_fp+0x66 kern_kevent_generic+0xdf sys_kevent+0x61 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1106 100084 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1107 100086 syslogd             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1283 100085 sshd                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_ppoll+0x70 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1321 100071 cron                -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_timedwait_sig+0x12 _sleep+0x180 kern_clock_nanosleep+0x24f sys_nanosleep+0x3b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1340 100087 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1341 100076 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1342 100091 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1343 100124 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1344 100125 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1345 100126 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1346 100127 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1347 100128 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1348 100129 getty               -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 tty_wait+0x1c ttydisc_read+0x1d5 ttydev_read+0x80 devfs_read_f+0xda dofileread+0x80 sys_read+0x127 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 1537 100081 sh                  -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 5240 100321 timeout             -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_sigsuspend+0x274 sys_sigsuspend+0x31 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 5241 100130 kldunload           -                   mi_switch+0xbc sched_ule_bind+0x61 ck_epoch_synchronize_wait+0x1a5 epoch_wait_preempt+0x9a _if_delgroup_locked+0x115 if_delgroup+0xb2 ifc_unlink_ifp+0xa1 if_clone_destroyif_flags+0x3a if_clone_destroyif+0x33 ieee80211_vap_destroy+0x3c ieee80211_ifdetach+0xbc linuxkpi_ieee80211_unregister_hw+0x38 rtl_pci_disconnect+0x35d linux_pci_detach_device+0x36 linux_pci_detach+0x24 device_detach+0x180 devclass_driver_deleted+0x66 devclass_delete_driver+0x80 
+ 5288 100083 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_poll+0x50 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 5290 100145 sshd-session        -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _cv_wait_sig+0xf5 seltdwait+0x9a kern_poll_kfds+0x507 kern_poll+0xfd sys_ppoll+0x70 amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 5291 100089 sh                  -                   mi_switch+0xbc sleepq_catch_signals+0x27d sleepq_wait_sig+0x9 _sleep+0x197 kern_wait6+0x3df sys_wait4+0x6b amd64_syscall+0x126 fast_syscall_common+0xf8 
+ 5292 100141 procstat            -                   sysctl_kern_proc_kstack+0x23e sysctl_root_handler_locked+0x91 sysctl_root+0x268 userland_sysctl+0x1a6 sys___sysctl+0x65 amd64_syscall+0x126 fast_syscall_common+0xf8 

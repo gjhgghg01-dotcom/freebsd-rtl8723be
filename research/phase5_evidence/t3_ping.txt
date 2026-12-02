@@ -1,0 +1,43 @@
+# T3 end-to-end (QEMU rtl8723be-sim, 2026-12-01T17:44:42Z)
+# guest: FreeBSD 15.1-RELEASE releng/15.1-n283562-96841ea08dcf GENERIC
+# AP: ssid=SIM_RTL8723BE bssid=02:11:22:33:44:55 chan=6 station=02:11:22:33:44:66
+
+=== ping -s 56 (source 10.0.0.2) ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+PING 10.0.0.1 (10.0.0.1) from 10.0.0.2: 56 data bytes
+64 bytes from 10.0.0.1: icmp_seq=0 ttl=64 time=2.250 ms
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=1.586 ms
+64 bytes from 10.0.0.1: icmp_seq=2 ttl=64 time=1.552 ms
+
+--- 10.0.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.552/1.796/2.250/0.321 ms
+
+=== ping -s 512 (source 10.0.0.2) ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+PING 10.0.0.1 (10.0.0.1) from 10.0.0.2: 512 data bytes
+520 bytes from 10.0.0.1: icmp_seq=0 ttl=64 time=1.095 ms
+520 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=1.386 ms
+520 bytes from 10.0.0.1: icmp_seq=2 ttl=64 time=1.439 ms
+
+--- 10.0.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.095/1.307/1.439/0.151 ms
+
+=== ping -s 1400 (source 10.0.0.2) ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+PING 10.0.0.1 (10.0.0.1) from 10.0.0.2: 1400 data bytes
+1408 bytes from 10.0.0.1: icmp_seq=0 ttl=64 time=1.975 ms
+1408 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=1.042 ms
+1408 bytes from 10.0.0.1: icmp_seq=2 ttl=64 time=1.523 ms
+
+--- 10.0.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.042/1.513/1.975/0.381 ms
+
+=== netstat -I wlan0 -b -n ===
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+Name    Mtu Network      Address              Ipkts Ierrs Idrop     Ibytes    Opkts Oerrs     Obytes  Coll
+wlan0  1500 <Link#3>     02:11:22:33:44:66       10     0     0       6324       37     0       8654     0
+wlan0     - 10.0.0.0/24  10.0.0.2                 9     -     -       6156        9     -       6156     -
+

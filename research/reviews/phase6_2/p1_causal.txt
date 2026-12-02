@@ -1,0 +1,29 @@
+You are a skeptical FreeBSD kernel reviewer. Answer in <=200 words, plain text.
+
+FACTS (all measured on FreeBSD 15.1-RELEASE GENERIC amd64, QEMU, -smp 1):
+- Panic stack: callout_reset_sbt_on+0x1a1 <- linux_queue_delayed_work_on+0x2a2
+  <- rtl_op_config+0x103 <- lkpi_ic_scan_end+0x117 <- scan_curchan_task.
+- Faulting instruction is callout_cc_add+0x5b: movq 0xc8(%rsi),%rcx;
+  movq (%rcx,%rax,8),%rcx. rsi=cc=0xffffffff819775c0, rax=bucket=0x3c45,
+  fault address=0x1e228=0x3c45*8. So cc->cc_callwheel == NULL.
+- 0xffffffff819775c0 is exactly nm's pcpu_entry_cc_cpu.
+  DPCPU_ID_PTR(cpu,cc_cpu) = dpcpu_off[cpu] + &pcpu_entry_cc_cpu, so
+  dpcpu_off[cpu]==0 -> cpu is an absent CPU on this 1-vCPU guest.
+- callout_cpu_switch(c,cc,new_cpu) does new_cc=CC_CPU(new_cpu); CC_LOCK(new_cc);
+  c->c_cpu=new_cpu; with no validation.
+- The driver calls queue_delayed_work() = linux_queue_delayed_work_on(WORK_CPU_UNBOUND,...).
+  Module disasm rtl_ips_nic_off passes movl $1,%edi. Kernel disasm at
+  linux_queue_delayed_work_on+0x279 does cmpl $0x400,%edi ; jne -> callout_reset_on(cpu=edi).
+- Module preprocessor with its real CFLAGS: #define MAXCPU 1, #define SMP 1.
+  With opt_global.h force-included first: MAXCPU 1024. Kernel: kern.smp.maxcpus=1024.
+
+CLAIM: the OOT module is compiled with MAXCPU=1 because kmod.mk force-includes
+opt_global.h after linuxkpi's kconfig.h/compat glue already included
+sys/param.h; WORK_CPU_UNBOUND therefore is 1 in the module and 1024 in the
+kernel; callout_reset_sbt_on migrates to the absent CPU 1; NULL callwheel.
+FIX PROPOSED: force-include opt_global.h before LINUXKPI_INCLUDES.
+
+Your job: attack this chain. Name any alternative explanation the evidence
+does NOT exclude, and any way the proposed fix is incomplete (other
+MAXCPU-dependent constructs, migration deadlock, etc.). Format:
+SUSPECT: <one line> / WHY: <evidence> / VERDICT: agree|refute|partial.

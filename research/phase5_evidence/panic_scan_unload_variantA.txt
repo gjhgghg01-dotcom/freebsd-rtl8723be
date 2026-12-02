@@ -1,0 +1,30 @@
+Fatal trap 12: page fault while in kernel mode
+cpuid = 0; apic id = 00
+fault virtual address	= 0x488
+fault code		= supervisor read data, page not present
+instruction pointer	= 0x20:0xffffffff80b62199
+stack pointer	        = 0x28:0xfffffe004aa4b9d0
+frame pointer	        = 0x28:0xfffffe004aa4ba50
+code segment		= base 0x0, limit 0xfffff, type 0x1b
+			= DPL 0, pres 1, long 1, def32 0, gran 1
+processor eflags	= interrupt enabled, resume, IOPL = 0
+current process		= 1537 (kldunload)
+rdi: fffff80003426058 rsi: 0000000000000004 rdx: 0000000000000000
+rcx: fffff80003426040  r8: 0000000000000000  r9: 0000000000000000
+rax: 0000000000000000 rbx: fffff80003426000 rbp: fffffe004aa4ba50
+r10: 0000000000000002 r11: fffff80003054dc0 r12: 0000000000000000
+r13: fffff8003e33a000 r14: fffffe004aa4b9f0 r15: fffff80003426058
+trap number		= 12
+panic: page fault
+cpuid = 1
+time = 1795692518
+KDB: stack backtrace:
+#0 0xffffffff80bd609d at kdb_backtrace+0x5d
+#1 0xffffffff80b86c06 at vpanic+0x136
+#2 0xffffffff80b86ac3 at panic+0x43
+#3 0xffffffff81097fcd at trap_pfault+0x37d
+#4 0xffffffff8106e568 at calltrap+0x8
+#5 0xffffffff80becf24 at taskqueue_cancel+0x184
+#6 0xffffffff80e259de at linux_cancel_delayed_work_sync+0xce
+#7 0xffffffff82c2e79d at rtl_ips_nic_on+0x1d
+#8 0xffffffff82c24294 at rtl_op_config+0xa4

@@ -1,0 +1,29 @@
+# Detach-settle experiment -- transcript summary (NOT a fresh artefact)
+#
+# Why this file exists: the two msleep() calls before ieee80211_unregister_hw()
+# were removed on the strength of this measurement.  The build knob used
+# (RTL_NO_SETTLE) was deleted together with the sleeps, so the run cannot be
+# re-issued verbatim; the lines below are the exact summary lines the guest
+# loop printed on 2026-11-27, kept so the removal is not an unproven claim.
+#
+# Build under test: src/ with
+#     #ifndef RTL_NO_SETTLE
+#             msleep(100);            /* before unregister */
+#     ...
+#             msleep(50);             /* after ieee80211_scan_completed */
+#     #endif
+# and `make RTL_NO_SETTLE=1`, i.e. both sleeps compiled out, no RX drain yet.
+#
+# Loop (inside the guest): load -> create -> up -> [scan in flight | ssid+pull
+# an IP+pull one ping] -> down -> `timeout -k 5 25 kldunload`; a non-zero
+# unload counts as `hung`.
+#
+# --- data-path, 30 cycles ---
+mode=data(nosettle) cycles=30 failures=0 panics=0 pings=30 hung=0
+#
+# --- scan-in-flight, 30 cycles ---
+mode=scan(nosettle) cycles=30 failures=0 panics=0 hung=0
+#
+# Conclusion: neither sleep was load-bearing for either path on this kernel.
+# See detach_after_fix_{data,scan}.txt for the same loops on the final code
+# (sleeps gone, rtl_pci_drain_rx() in place).

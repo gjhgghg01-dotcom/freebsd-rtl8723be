@@ -1,0 +1,3 @@
+== persona late-irq on generic ==
+persona=late-irq cycles=3 failures=0 panics=0
+0
